@@ -1,0 +1,9 @@
+{
+  "firestore": { "rules": "firestore.rules" },
+  "hosting": {
+    "public": "out",
+    "ignore": ["**/.*"],
+    "predeploy": ["npm run build", "npm test", "npx playwright test --project=chrome e2e/switch.spec.ts"],
+    "headers": [{ "source": "**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }]
+  }
+}
