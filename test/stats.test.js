@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MIN, weekStart, lastDay, within } from '../src/lib/stats.ts';
 import { sample } from '../src/lib/sample.ts';
-import { lastWake, until, hours, daysBetween, sleepSpans, summarise, average, nextSide, dueDate, dur, sideSeconds, HOUR, addDays } from '../src/lib/stats.ts';
+import { breastFeeds, clusters, usualCluster, lastWake, until, hours, daysBetween, sleepSpans, summarise, average, nextSide, dueDate, dur, sideSeconds, HOUR, addDays } from '../src/lib/stats.ts';
 
 const at = (d, h, m = 0) => +new Date(2026, 11, d, h, m);
 const now = at(20, 12);
@@ -116,4 +116,27 @@ test('charts read only the entries near their days and get the same numbers', ()
     const d = addDays(from, i);
     assert.deepEqual([summarise(near, d, now), hours(near, d, now)], [summarise(entries, d, now), hours(entries, d, now)]);
   }
+});
+
+const fed = (start, minutes = 10, more = {}) => ({ type: 'feed', mode: 'breast', start, end: start + minutes * 6e4, ...more });
+const found = (entries, t = now) => clusters(breastFeeds(entries, t)).map(c => [c.from, c.to, c.starts.length]);
+test('cluster feeding: three breast feeds in a row, each within an hour and a half', () => {
+  const three = [fed(at(10, 18)), fed(at(10, 19, 30)), fed(at(10, 21))];
+  assert.deepEqual(found(three), [[at(10, 18), at(10, 21, 10), 3]]);
+  assert.deepEqual(found([...three].reverse()), found(three)); // the log has the newest first
+  assert.deepEqual(found([fed(at(10, 18)), fed(at(10, 19, 30)), fed(at(10, 21, 1))]), []); // a minute too late
+  assert.deepEqual(found(three.slice(1)), []);
+  assert.deepEqual(found([three[0], { ...three[1], mode: 'bottle' }, three[2]]), []);
+  assert.deepEqual(found([fed(at(10, 22, 30)), fed(at(10, 23, 30)), fed(at(11, 0, 30))]), [[at(10, 22, 30), at(11, 0, 40), 3]]);
+  assert.deepEqual(found([]), []);
+});
+test('cluster feeding: two sides saved as two entries are one feed, and old feeds count', () => {
+  assert.deepEqual(found([fed(at(10, 18)), fed(at(10, 18, 15)), fed(at(10, 19))]), []);
+  const old = [18, 19, 20].map(h => ({ type: 'feed', start: at(10, h), end: at(10, h) }));
+  assert.deepEqual(found(old), [[at(10, 18), at(10, 20), 3]]);
+});
+test('cluster feeding: the usual hours, also past midnight', () => {
+  const evening = d => ({ from: at(d, 18), to: at(d, 21), starts: [] }), late = d => ({ from: at(d, 23), to: at(d + 1, 2), starts: [] });
+  assert.deepEqual(usualCluster([evening(10), evening(11), { from: at(12, 9), to: at(12, 11), starts: [] }]), { from: 18, to: 21, days: 2 });
+  assert.deepEqual(usualCluster([late(10), late(11), evening(12)]), { from: 23, to: 2, days: 2 });
 });

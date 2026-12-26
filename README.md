@@ -32,6 +32,7 @@ You host your own copy, so the data stays in your own database. The free plans o
 ### Charts
 - A day, week or month at a time, as bars or lines, compared with the period before.
 - Sleep at night and in naps, the usual hours of sleep and feeds, left and right balance, milk pumped and given, diapers, vitamin D and weight.
+- **Cluster feeding:** every breast feed on a 24-hour line per day, with a band behind three or more that start within an hour and a half of each other, and the hours it usually happens. The rule is `CLUSTER` in [src/lib/stats.ts](src/lib/stats.ts).
 - A table with every number.
 
 ### Health

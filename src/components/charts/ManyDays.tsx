@@ -6,6 +6,7 @@ import type { ChartKind, Range } from '../../store/ui.ts';
 import { AllNumbers } from './AllNumbers.tsx';
 import type { Group } from './axis.tsx';
 import { Balance } from './Balance.tsx';
+import { ClusterCard } from './ClusterCard.tsx';
 import { DayChart } from './DayChart.tsx';
 import { HourCard } from './HourCard.tsx';
 import type { HourRow } from './HourGrid.tsx';
@@ -47,6 +48,7 @@ export function ManyDays({ name, entries, near, all, range, back, kind, now }: P
     <DayChart kind={kind} title="Feeds" fig={avg('feeds', N)} per={per} note={compare('feeds', N)} colors={['--feed']} names={['Feeds']} groups={groups(d => [d.feeds], d => plural(d.feeds, 'feed'))} />
     <HourCard title="When feeds start" note={enough ? `Most often around ${hourName(best('feeds', 1))}.` : plain}
       color="--feed" low="None" high="2 or more in the hour" rows={rows(x => Math.min(1, x.feeds / 2), d => plural(d.feeds, 'feed'))} />
+    <ClusterCard near={near} days={drawn} label={label} now={now} />
     <Balance days={days} />
     <DayChart kind={kind} grouped title="Milk" fig={avg('pumped', ML)} per={`pumped ${per}`} note={`${compare('pumped', ML)} ${avg('bottle', ML)} ${per} given by bottle.`}
       colors={['--pump', '--feed']} names={['Pumped (ml)', 'Given by bottle']} groups={groups(d => [d.pumped, d.bottle], d => `${d.pumped} ml pumped, ${d.bottle} ml by bottle`)} />

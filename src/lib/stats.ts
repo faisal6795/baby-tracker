@@ -100,6 +100,34 @@ export function hours(entries: Entry[], day: number, now: number) {
   });
 }
 
+// Cluster feeding: CLUSTER.feeds or more breast feeds in a row, each starting within CLUSTER.gap of the one before.
+// Two sides saved as two entries are one feed. Feeds from an older app, where the kind was not noted, count as breast feeds.
+export const CLUSTER = { feeds: 3, gap: 90 * MIN, pause: 20 * MIN };
+export interface Cluster { from: number; to: number; starts: number[] }
+export function breastFeeds(entries: Entry[], now: number) {
+  const out: { start: number; end: number }[] = [];
+  for (const e of entries.filter(e => e.type === 'feed' && e.mode !== 'bottle' && e.start <= now).sort((a, b) => a.start - b.start)) {
+    const last = out.at(-1), end = e.end ?? now;
+    if (last && e.start - last.end < CLUSTER.pause) last.end = Math.max(last.end, end);
+    else out.push({ start: e.start, end });
+  }
+  return out;
+}
+export function clusters(feeds: { start: number; end: number }[]): Cluster[] {
+  const runs: (typeof feeds)[] = [];
+  feeds.forEach((f, i) => { if (i && f.start - feeds[i - 1].start <= CLUSTER.gap) runs.at(-1)!.push(f); else runs.push([f]); });
+  return runs.filter(r => r.length >= CLUSTER.feeds).map(r => ({ from: r[0].start, to: r.at(-1)!.end, starts: r.map(f => f.start) }));
+}
+// The three hours of the day that hold most of the clustered time, and on how many days they did. It can run past midnight.
+export function usualCluster(list: Cluster[]) {
+  const share = (c: Cluster, h: number) => [-1, 0, 1].reduce((t, d) => {
+    const day = addDays(dayStart(c.from), d), a = atHour(day, h), b = atHour(day, h + 3);
+    return t + Math.max(0, Math.min(c.to, b) - Math.max(c.from, a));
+  }, 0);
+  const all = Array.from({ length: 24 }, (_, h) => ({ h, time: list.reduce((t, c) => t + share(c, h), 0) })), { h } = all.reduce((a, b) => (b.time > a.time ? b : a));
+  return { from: h, to: (h + 3) % 24, days: new Set(list.filter(c => share(c, h) > 0).map(c => dayStart(c.from))).size };
+}
+
 // The last 24 hours laid out on a clock face: the share of each clock hour slept, and feeds as fractions of the day.
 // The hour we are in also holds the end of the same hour yesterday, so the hours always add up to the total.
 export function lastDay(entries: Entry[], now: number) {

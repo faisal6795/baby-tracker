@@ -14,8 +14,8 @@ export function sample(now: number) {
   let t = addDays(dob, 1) + 6 * HOUR, side: Side = 'L';
 
   while (t < asleepSince - 60 * MIN) {
-    const h = new Date(t).getHours(), night = h >= 20 || h < 6;
-    if (!night && rnd() < 0.18) {
+    const h = new Date(t).getHours(), night = h >= 20 || h < 6, close = h >= 18 && h < 21 && new Date(t).getDate() % 3 > 0; // on two evenings of three, short naps and many feeds
+    if (!night && !close && rnd() < 0.18) {
       const ml = between(4, 8) * 10;
       add({ type: 'feed', mode: 'bottle', start: t, end: t + 15 * MIN, ml });
       t += 15 * MIN;
@@ -27,8 +27,8 @@ export function sample(now: number) {
       t += (a + b) * 1000;
     }
     if (rnd() < 0.8) add({ type: 'diaper', start: t + 3 * MIN, kind: (['wet', 'wet', 'dirty', 'both'] as const)[between(0, 3)] });
-    t += between(8, night ? 14 : 40) * MIN;
-    const end = Math.min(t + between(night ? 100 : 45, night ? 190 : 115) * MIN, asleepSince - 45 * MIN);
+    t += between(8, night || close ? 14 : 40) * MIN;
+    const end = Math.min(t + (close ? between(15, 30) : between(night ? 100 : 45, night ? 190 : 115)) * MIN, asleepSince - 45 * MIN);
     if (end > t) { add({ type: 'sleep', start: t, end }); t = end; }
     t += between(3, 10) * MIN;
   }

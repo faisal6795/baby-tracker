@@ -32,6 +32,24 @@ test('the week: averages without today, compared with the week before', async ({
   await expect(card(page, 'Weight')).toHaveCount(0);
 });
 
+test('cluster feeding: three breast feeds close together, also over midnight', async ({ app, page }) => {
+  const cluster = card(page, 'Cluster feeding'), fig = cluster.locator('.fig'), read = cluster.locator('.read');
+  await app.open({ entries: [feed(at('08:00', 22), 10), bottle(at('09:00', 22), 40), feed(at('10:00', 22), 10)] }); await app.go('Charts');
+  await expect(fig).toHaveText('None in this period'); await expect(read).toHaveText('No feeds came close enough together.');
+  await expect(cluster.locator('.cluster')).toHaveCount(0); await expect(cluster.locator('.fed')).toHaveCount(2); // no dot for a bottle
+  await expect(cluster).toContainText('A cluster is 3 or more breast feeds in a row, each starting within 1h 30m of the one before.');
+
+  await app.put({ entries: [feed(at('22:30', 23), 10), feed(at('23:30', 23), 10), feed(at('00:30', 24), 10)] });
+  await expect(fig).toHaveText('1 of 3 days had a cluster'); await expect(read).toHaveText('On 23 Dec from 10:30 pm to 12:40 am, 3 feeds.', { ignoreCase: true });
+  await expect(cluster.locator('.cluster')).toHaveCount(2); // the evening of one day and the morning of the next
+  await expect(cluster.locator('.close')).toHaveCount(3);
+
+  await app.put({ entries: [feed(at('22:00', 21), 10), feed(at('23:00', 21), 10), feed(at('23:50', 21), 10)] });
+  await expect(read).toHaveText('Most often between 10pm and 1am, on 2 days. About 3 feeds in 2h 5m each time.');
+  await cluster.locator('.hit').nth(1).tap();
+  await expect(read).toHaveText('Mon, 21 Dec: 3 breast feeds, cluster of 3 from 10:00 pm to 12:00 am', { ignoreCase: true });
+});
+
 test('earlier and later, up to the first entry and today', async ({ app, page }) => {
   await app.open(log); await app.go('Charts');
   await expect(step(page, 'Later')).toBeDisabled();
