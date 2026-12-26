@@ -207,9 +207,9 @@ textarea { resize: vertical; overscroll-behavior: contain; }
 #sheet { -webkit-user-select: none; user-select: none; } /* browsers allow it again in an open dialog, and dragging a switch would select its words */
 #sheet:not([open]) { pointer-events: none; } /* while it slides away, a second tap must not save again */
 #sheet[open] { animation: up .34s cubic-bezier(.2, .9, .25, 1); }
-/* Closed already, and still drawn while it slides away. Its shadow is the dimmed page, letting go. */
+/* Closed already, and still drawn while it slides away. No fading dim here: some browsers take the colour of their own bar from it, and keep it. */
 #sheet.leaving { display: block; animation: down .26s cubic-bezier(.4, 0, .9, .6) forwards; }
-@keyframes down { from { box-shadow: 0 0 0 200vmax rgb(8 18 28 / .5); } to { transform: translateY(calc(100% + 2 * var(--gap))); box-shadow: 0 0 0 200vmax transparent; } }
+@keyframes down { to { transform: translateY(calc(100% + 2 * var(--gap))); } }
 @keyframes up { from { transform: translateY(calc(100% + 2 * var(--gap))); } }
 .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 .stack { display: grid; gap: 12px; }
