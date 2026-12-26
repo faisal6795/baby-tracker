@@ -6,7 +6,25 @@ You host your own copy, so the data stays in your own database. The free plans o
 
 **Set it up in three steps:** install the project, add your keys to `.env`, and publish. [Setup](#setup) explains each one.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/images/1-home.png" width="32%" alt="Home in the light theme: a 24-hour clock of sleep and feeds, the Sleep and Awake switch, and buttons for feeds, diapers and vitamin D">
+  <img src="docs/images/2-feeding-timer.png" width="32%" alt="The feeding timer in the dark theme, with separate clocks for left and right">
+  <img src="docs/images/3-charts.png" width="32%" alt="Charts in the light theme: sleep for each day of the week, and the usual hours of sleep">
+  <img src="docs/images/4-asleep.png" width="32%" alt="Home in the dark theme while the baby is asleep">
+  <img src="docs/images/5-vaccines-and-visits.png" width="32%" alt="Health in the light theme: the next vaccines and appointments">
+  <img src="docs/images/6-cluster-feeding.png" width="32%" alt="Charts in the dark theme: feeds that came close together, day by day">
+</p>
+
+The entries shown are made up.
+
 ## Features
+
+### Liquid glass design
+- The tab bar, switches, main buttons and messages look like real glass: they bend and blur what is behind them and catch the light at the edges.
+- **You can play with it:** drag the glass drop along the tab bar or a switch, and it slides over to the next choice.
+- It works in the light and dark themes. Made with [liquid-glass](https://github.com/bilalgursen/liquid-glass) (MIT license).
 
 ### Logging
 - **Breastfeeding timer:** separate left and right timers. Pause, switch sides and finish. The app suggests which side to start on next.
