@@ -10,7 +10,14 @@ export function SheetFrame() {
 
   useLayoutEffect(() => {
     const d = box.current!;
-    if (!open) return d.close(); // the browser gives the focus back to what opened it
+    if (!open) {
+      if (!d.open) return;
+      d.close(); // the browser gives the focus back to what opened it, and the page can be used at once
+      d.classList.add('leaving');
+      const gone = () => d.classList.remove('leaving');
+      Promise.allSettled(d.getAnimations().map(a => a.finished)).then(gone);
+      return gone;
+    }
     if (!d.open) d.showModal();
     d.firstElementChild!.scrollTop = 0;
   }, [open, sheet]);
@@ -40,7 +47,7 @@ export function SheetFrame() {
 
   return <dialog id="sheet" aria-labelledby="sheet-title" ref={box}
     onInput={() => useUi.setState({ dirty: true })}
-    onCancel={ev => { if (useUi.getState().dirty) { ev.preventDefault(); leave(); } }}
+    onCancel={ev => { ev.preventDefault(); leave(); }} // the browser would close it without the slide
     onClose={() => { if (!box.current!.open) closeSheet(); }} // comes late: the next sheet may be open already
     onClick={ev => { if (ev.target === ev.currentTarget && beside(ev.currentTarget, ev)) leave(); }}>
     <div>{sheet && <SheetBody key={id} sheet={sheet} />}</div>
