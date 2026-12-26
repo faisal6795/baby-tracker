@@ -8,18 +8,18 @@ test('light, dark or as the phone, kept after a reload', async ({ app, page }) =
   await app.open();
   await expect(theme(app)).toHaveAttribute('data-theme', 'light');
   await open(app);
-  await expect(app.button('System')).toHaveAttribute('aria-pressed', 'true');
-  await app.button('Dark').tap();
-  await expect(app.button('Dark')).toHaveAttribute('aria-pressed', 'true');
-  await expect(app.button('System')).toHaveAttribute('aria-pressed', 'false');
+  await expect(app.choice('System')).toHaveAttribute('aria-checked', 'true');
+  await app.choice('Dark').tap();
+  await expect(app.choice('Dark')).toHaveAttribute('aria-checked', 'true');
+  await expect(app.choice('System')).toHaveAttribute('aria-checked', 'false');
   await expect(theme(app)).toHaveAttribute('data-theme', 'dark');
   expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('dark');
   await page.reload(); await expect(theme(app)).toHaveAttribute('data-theme', 'dark'); await app.ready();
 
-  await open(app); await app.button('System').tap();
+  await open(app); await app.choice('System').tap();
   await expect(theme(app)).toHaveAttribute('data-theme', 'light');
   await page.emulateMedia({ colorScheme: 'dark' }); await expect(theme(app)).toHaveAttribute('data-theme', 'dark'); // the phone turns dark
-  await app.button('Light').tap(); await expect(theme(app)).toHaveAttribute('data-theme', 'light');
+  await app.choice('Light').tap(); await expect(theme(app)).toHaveAttribute('data-theme', 'light');
   await page.reload(); await expect(theme(app)).toHaveAttribute('data-theme', 'light');
 });
 

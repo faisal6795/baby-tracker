@@ -11,11 +11,11 @@ const log = { entries: [
 const card = (page: Page, title: string) => page.locator('.chart').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
 const period = (page: Page) => page.locator('.period span');
 const step = (page: Page, name: 'Earlier' | 'Later') => page.getByRole('button', { name, exact: true });
-const pick = (page: Page, name: string) => page.locator('.seg').getByRole('button', { name, exact: true });
+const pick = (page: Page, name: string) => page.locator('.seg').getByRole('radio', { name, exact: true });
 
 test('the week: averages without today, compared with the week before', async ({ app, page }) => {
   await app.open(log); await app.go('Charts');
-  await expect(pick(page, 'Week')).toHaveAttribute('aria-pressed', 'true');
+  await expect(pick(page, 'Week')).toHaveAttribute('aria-checked', 'true');
   await expect(period(page)).toHaveText('20 Dec to 26 Dec');
   await expect(card(page, 'Sleep').locator('.fig')).toHaveText('7h 20m a day');
   await expect(card(page, 'Sleep').locator('.read')).toHaveText('3h 20m more than the week before. Longest stretch 7h on 24 Dec.');
@@ -94,7 +94,7 @@ test('tapping a day shows its numbers', async ({ app, page }) => {
 
 test('bars or lines, remembered after a reload', async ({ app, page }) => {
   await app.open(log); await app.go('Charts');
-  await expect(pick(page, 'Bars')).toHaveAttribute('aria-pressed', 'true');
+  await expect(pick(page, 'Bars')).toHaveAttribute('aria-checked', 'true');
   await expect(card(page, 'Sleep').locator('polyline')).toHaveCount(0);
   await pick(page, 'Lines').tap();
   await expect(card(page, 'Sleep').locator('polyline')).toHaveCount(2);
@@ -103,7 +103,7 @@ test('bars or lines, remembered after a reload', async ({ app, page }) => {
   expect(await page.evaluate(() => localStorage.getItem('chart'))).toBe('line');
   await page.reload(); await app.ready();
   await app.tab('Charts').tap();
-  await expect(pick(page, 'Lines')).toHaveAttribute('aria-pressed', 'true');
+  await expect(pick(page, 'Lines')).toHaveAttribute('aria-checked', 'true');
   await expect(card(page, 'Sleep').locator('polyline')).toHaveCount(2);
   await pick(page, 'Bars').tap(); await expect(card(page, 'Sleep').locator('polyline')).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('chart'))).toBe('bar');

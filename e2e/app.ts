@@ -83,6 +83,7 @@ export class App {
     await expect(this.page.locator('#view h1')).toHaveText(name === 'Home' ? 'Noor' : name);
   }
   button(name: string | RegExp) { return this.sheet.getByRole('button', { name, exact: true }); }
+  choice(name: string) { return this.sheet.getByRole('radio', { name, exact: true }); }
   field(label: string) { return this.sheet.getByLabel(label); }
   async title(text: string) { await expect(this.sheet.locator('h2')).toHaveText(text); }
   async error(text: string) { await expect(this.sheet.locator('.error')).toHaveText(text); }
@@ -120,6 +121,9 @@ export const test = base.extend<{ app: App }, { freshBrowser: () => Promise<Brow
     expect(errors, 'errors in the console').toEqual([]);
   }, { auto: true }],
 });
+
+// The glass drop of a switch can only be dragged when motion is on.
+export const MOTION = { contextOptions: { reducedMotion: 'no-preference' as const } };
 
 // One finger on the glass, Chrome only. The page times it with the test clock: with a paused clock, runFor() makes a movement slow.
 export async function finger(page: Page) {

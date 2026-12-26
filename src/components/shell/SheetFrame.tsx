@@ -50,6 +50,6 @@ export function SheetFrame() {
     onCancel={ev => { ev.preventDefault(); leave(); }} // the browser would close it without the slide
     onClose={() => { if (!box.current!.open) closeSheet(); }} // comes late: the next sheet may be open already
     onClick={ev => { if (ev.target === ev.currentTarget && beside(ev.currentTarget, ev)) leave(); }}>
-    <div>{sheet && <SheetBody key={id} sheet={sheet} />}</div>
+    <div><div>{sheet && <SheetBody key={id} sheet={sheet} />}</div></div>
   </dialog>;
 }

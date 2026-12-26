@@ -10,6 +10,7 @@ import { Live } from '../ui/Live.tsx';
 import { Segmented, type Choice } from '../ui/Segmented.tsx';
 import { EntryForm } from './EntrySheet.tsx';
 import { SheetHead } from './SheetHead.tsx';
+import { GlassButton } from '../ui/GlassButton.tsx';
 
 const MODES: Choice<FeedMode>[] = [{ value: 'timer', label: 'Timer' }, { value: 'past', label: 'Past feed' }, { value: 'bottle', label: 'Bottle' }];
 
@@ -30,10 +31,10 @@ function Timer() {
   const entries = useLog(s => s.data.entries), live = running(entries, 'feed'), next = nextSide(entries);
   const button = (s: Side) => {
     const on = !!live?.runFrom && live.side === s;
-    return <button className={on ? 'on' : ''} aria-pressed={on} onClick={() => side(s)}><b>{SIDE[s]}</b><strong>{live ? <Live text={() => feedClock(live)[s]} /> : '0:00'}</strong><span>{on ? 'Tap to pause' : !live && next === s ? 'Start here' : 'Tap to start'}</span></button>;
+    return <GlassButton className={on ? 'on' : ''} aria-pressed={on} onClick={() => side(s)}><b>{SIDE[s]}</b><strong>{live ? <Live text={() => feedClock(live)[s]} /> : '0:00'}</strong><span>{on ? 'Tap to pause' : !live && next === s ? 'Start here' : 'Tap to start'}</span></GlassButton>;
   };
   // New buttons for every change: the colour switches at once, without a fade.
   return <><div className="sides" key={live && [live.id, live.side, live.runFrom, live.left, live.right].join()}>{button('L')}{button('R')}</div>
-    {live ? <><button className="btn" onClick={endFeed}>Finish feed</button><p className="muted">You can close this. The timer keeps going, and anyone who shares the log can finish it.</p></>
+    {live ? <><GlassButton className="btn" onClick={endFeed}>Finish feed</GlassButton><p className="muted">You can close this. The timer keeps going, and anyone who shares the log can finish it.</p></>
       : <p className="muted">Tap a side to start. Tap the other side to switch.</p>}</>;
 }

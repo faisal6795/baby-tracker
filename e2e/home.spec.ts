@@ -87,8 +87,8 @@ test('every tab and sheet opens with a full log', async ({ app, page }) => {
   await app.go('History'); await page.locator('.item').first().tap(); await close();
   await app.go('Charts');
   for (const range of ['Day', 'Month', 'Week']) {
-    await page.locator('.seg').getByRole('button', { name: range }).tap(); await expect(page.locator('.chart').first()).toBeVisible();
-    for (const kind of range === 'Day' ? [] : ['Lines', 'Bars']) await page.locator('.seg').getByRole('button', { name: kind }).tap();
+    await page.locator('.seg').getByRole('radio', { name: range }).tap(); await expect(page.locator('.chart').first()).toBeVisible();
+    for (const kind of range === 'Day' ? [] : ['Lines', 'Bars']) await page.locator('.seg').getByRole('radio', { name: kind }).tap();
   }
   await app.go('Health'); await page.locator('.appt').first().tap(); await close();
 });

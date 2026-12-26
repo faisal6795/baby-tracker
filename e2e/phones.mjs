@@ -69,8 +69,8 @@ const FLOWS = {
   },
   async 'sleep and feed are shared live'(url) {
     const a = await Phone.open(url); await a.login('mama', 'Mama'); const b = await Phone.open(url); await b.login('papa', 'Papa');
-    await a.p.locator('.pair button').first().click(); await until('asleep on the other phone', () => b.p.locator('.pair button').first().getAttribute('aria-pressed').then(x => x === 'true')); await b.p.locator('.pair button').nth(1).click();
-    await until('awake here', () => a.p.locator('.pair button').nth(1).getAttribute('aria-pressed').then(x => x === 'true')); assert.equal((await list('sleep')).length, 1);
+    await a.p.locator('.pair button').first().click(); await until('asleep on the other phone', () => b.p.locator('.pair button').first().evaluate(n => (n.ariaChecked ?? n.ariaPressed) === 'true')); await b.p.locator('.pair button').nth(1).click();
+    await until('awake here', () => a.p.locator('.pair button').nth(1).evaluate(n => (n.ariaChecked ?? n.ariaPressed) === 'true')); assert.equal((await list('sleep')).length, 1);
     await a.p.locator('.act.feed').click(); await b.p.locator('.act.feed').click(); await a.p.locator('.sides button').first().click(); await until('running on the other phone', () => b.p.locator('.sides [aria-pressed=true]').count());
     await b.p.locator('.sides button').nth(1).click(); await until('right side here', () => a.p.locator('.sides button').nth(1).getAttribute('aria-pressed').then(x => x === 'true'));
     await b.p.locator('#sheet button', { hasText: 'Finish feed' }).click(); await until('finished here', async () => !(await a.p.locator('.sides [aria-pressed=true]').count())); assert.equal((await list('feed')).length, 1); assert.ok((await list('feed'))[0].end); await a.quit(); await b.quit();

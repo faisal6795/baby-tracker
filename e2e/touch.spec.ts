@@ -1,6 +1,6 @@
 // Tabs, swipes, dragged pills and pull to refresh, with a real finger in Chrome.
 import type { Page } from '@playwright/test';
-import { at, diaper, drag, expect, finger, middle, sleep, test } from './app.ts';
+import { MOTION, at, diaper, drag, expect, finger, middle, sleep, test } from './app.ts';
 
 const TOUCH = { tag: '@touch' };
 const NOW = at('16:10');
@@ -79,7 +79,7 @@ test('no swipe: up and down, from the very edge, on a switch, or after a cancell
   await hand.down(300, 300); await hand.by(-250); await hand.cancel();
   await expect(page.locator('.peek')).toHaveCount(0); await expect(heading(page)).toHaveText('History');
   await settled(page); await app.go('Charts');
-  const day = await middle(page.locator('.seg').getByRole('button', { name: 'Month' }));
+  const day = await middle(page.locator('.seg').getByRole('radio', { name: 'Month' }));
   await hand.down(day.x, day.y); await hand.by(-200); await expect.poll(() => left(page)).toBe(0); await hand.up();
   await expect(heading(page)).toHaveText('Charts');
 });
@@ -116,41 +116,45 @@ test('a swipe whose finger never lifts is forgotten at the next touch', async ({
   await app.act('diaper').tap(); await app.title('Diaper');
 });
 
-test('the pill of the tab bar can be dragged', TOUCH, async ({ app, page }) => {
-  await app.open(); const hand = await finger(page), dx = (value: string) => expect(app.tab('Home')).toHaveCSS('--dx', value);
-  const from = await middle(app.tab('Home')), to = await middle(app.tab('Charts'));
-  await hand.down(from.x, from.y); await hand.by(30);
-  await expect(page.locator('#tabs .held')).toHaveCount(1); await dx('30px');
-  await hand.by(-120); await dx('0px'); // no further than the first tab
-  await hand.by(130); await hand.up(); // 40 px: Home is still the nearest
-  await expect(page.locator('#tabs .held')).toHaveCount(0); await dx('');
-  await expect(heading(page)).toHaveText('Noor');
-  await hand.down(from.x, from.y); await hand.by(to.x - from.x); await expect(heading(page)).toHaveText('Noor'); await hand.up();
-  await expect(heading(page)).toHaveText('Charts'); await expect(app.tab('Charts')).toHaveAttribute('aria-selected', 'true');
-  await dx('');
+test.describe(() => {
+  test.use(MOTION);
+  test('the drop of the tab bar can be dragged', TOUCH, async ({ app, page }) => {
+    await app.open(); const hand = await finger(page), bar = page.locator('#tabs [role=tablist]');
+    const from = await middle(app.tab('Home')), to = await middle(app.tab('Charts'));
+    await hand.down(from.x, from.y); await hand.by(30); await hand.up(); // Home is still the nearest
+    await expect(heading(page)).toHaveText('Noor');
+    await hand.down(from.x, from.y); await hand.by(to.x - from.x); await expect(heading(page)).toHaveText('Noor'); await hand.up();
+    await expect(heading(page)).toHaveText('Charts'); await expect(app.tab('Charts')).toHaveAttribute('aria-selected', 'true');
+    await expect(bar).not.toHaveAttribute('data-glass-moving');
+  });
 });
 
-test('the pills of the other switches can be dragged', TOUCH, async ({ app, page }) => {
-  await app.open(long); await app.go('Charts');
-  const pick = (name: string) => page.locator('.seg').getByRole('button', { name, exact: true });
-  await drag(page, pick('Week'), pick('Day')); await expect(pick('Day')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.period span')).toHaveText('Today');
-  await app.go('Home');
-  await page.getByRole('button', { name: 'Settings' }).tap();
-  await drag(page, app.button('System'), app.button('Dark'));
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await app.button('Close').tap(); await app.act('feed').tap();
-  await drag(page, app.button('Timer'), app.button('Bottle'));
-  await expect(app.button('Bottle')).toHaveAttribute('aria-pressed', 'true');
+test.describe(() => {
+  test.use(MOTION);
+  test('the drops of the other switches can be dragged', TOUCH, async ({ app, page }) => {
+    await app.open(long); await app.go('Charts');
+    const pick = (name: string) => page.locator('.seg').getByRole('radio', { name, exact: true });
+    await drag(page, pick('Week'), pick('Day')); await expect(pick('Day')).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('.period span')).toHaveText('Today');
+    await app.go('Home');
+    const risen = () => app.sheet.evaluate(n => Promise.all(n.getAnimations().map(a => a.finished)));
+    await page.getByRole('button', { name: 'Settings' }).tap(); await app.title('Settings'); await risen();
+    await drag(page, app.choice('System'), app.choice('Dark'));
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await app.button('Close').tap(); await app.act('feed').tap(); await app.title('Feed'); await risen();
+    await drag(page, app.choice('Timer'), app.choice('Bottle'));
+    await expect(app.choice('Bottle')).toHaveAttribute('aria-checked', 'true');
+  });
 });
 
-test('the icons of the sleep switch change colour once the pill is past the middle', TOUCH, async ({ app, page }) => {
-  await app.open(); const hand = await finger(page), pair = page.locator('.pair');
-  const from = await middle(app.wakeButton);
-  await hand.down(from.x, from.y); await hand.by(-60); await expect(pair).not.toHaveClass(/over/);
-  await hand.by(-60); await expect(pair).toHaveClass(/over/);
-  await hand.by(100); await expect(pair).not.toHaveClass(/over/); await hand.up();
-  expect(await app.entries('sleep')).toEqual([]);
+test.describe(() => {
+  test.use(MOTION);
+  test('the drop of the sleep switch, dragged and brought back, changes nothing', TOUCH, async ({ app, page }) => {
+    await app.open(); const hand = await finger(page), from = await middle(app.wakeButton);
+    await hand.down(from.x, from.y); await hand.by(-120); await hand.by(100); await hand.up();
+    await expect(app.wakeButton).toHaveAttribute('aria-checked', 'true');
+    expect(await app.entries('sleep')).toEqual([]);
+  });
 });
 
 test('pull down to refresh', TOUCH, async ({ app, page }) => {

@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { local } from '../../lib/entries.ts';
 import type { Gate, Values } from '../../lib/types.ts';
 import { logIn, saveBaby, saveMe } from '../../store/actions.ts';
+import { GlassButton } from '../ui/GlassButton.tsx';
 
 type Send = (v: Values) => string | undefined | Promise<string | undefined>; // gives back what is wrong
 function GateForm({ title, text, button, send, children }: { title: string; text: string; button: string; send: Send; children: ReactNode }) {
@@ -11,10 +12,10 @@ function GateForm({ title, text, button, send, children }: { title: string; text
     const values = Object.fromEntries(new FormData(ev.currentTarget)) as Values;
     setBusy(true); setError('');
     setError(await send(values) ?? ''); setBusy(false);
-  }}>{children}<p className="error" role="alert">{error}</p><button className="btn" disabled={busy}>{button}</button></form></>;
+  }}>{children}<p className="error" role="alert">{error}</p><GlassButton type="submit" className="btn" disabled={busy}>{button}</GlassButton></form></>;
 }
 const Message = ({ title, text }: { title: string; text: string }) =>
-  <><h1>{title}</h1><p className="muted">{text}</p><button className="btn" onClick={() => location.reload()}>Try again</button></>;
+  <><h1>{title}</h1><p className="muted">{text}</p><GlassButton className="btn" onClick={() => location.reload()}>Try again</GlassButton></>;
 const yourName = <label>Your name<input name="me" autoComplete="given-name" required /></label>;
 
 // Shown instead of the app until this phone is logged in and set up. Each form has its own key, so nothing typed in one shows up in the next.

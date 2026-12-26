@@ -1,14 +1,14 @@
 // The Asleep/Awake switch, the feed timer and the vaccine form: a mistake here saves wrong times and dates.
-import { App, at, drag, expect, feed, MIN, sleep, test } from './app.ts';
+import { App, at, drag, expect, feed, MIN, MOTION, sleep, test } from './app.ts';
 
 const NOW = at('16:10');
 const asleep = (hours = 1) => ({ entries: [sleep(NOW - hours * 60 * MIN, null)] });
 // What the switch shows, how many sleeps are running, and whether a form is open.
 async function is(app: App, shown: string, running: number, form = false) {
-  const on = app.page.locator('.pair [aria-pressed=true]');
+  const on = app.page.locator('.pair [aria-checked=true]');
   await expect(on).toHaveText(shown);
   await expect(app.sheet).toBeVisible({ visible: form });
-  await expect(on).toHaveCSS('--dx', '');
+  await expect(app.page.locator('.pair')).not.toHaveAttribute('data-glass-moving'); // the drop has landed
   expect((await app.entries('sleep')).filter(e => e.end === null)).toHaveLength(running);
 }
 
@@ -18,10 +18,13 @@ test('a tap changes it once', async ({ app }) => {
   await app.sleepButton.tap(); await app.sleepButton.tap(); await is(app, 'Asleep', 1);
   expect(await app.entries('sleep')).toHaveLength(2);
 });
-test('a drag changes it once', { tag: '@touch' }, async ({ app, page }) => {
-  await app.open(asleep());
-  await drag(page, app.sleepButton, app.wakeButton); await is(app, 'Awake', 0);
-  await drag(page, app.wakeButton, app.sleepButton); await is(app, 'Asleep', 1);
+test.describe(() => {
+  test.use(MOTION);
+  test('a drag changes it once', { tag: '@touch' }, async ({ app, page }) => {
+    await app.open(asleep());
+    await drag(page, app.sleepButton, app.wakeButton); await is(app, 'Awake', 0);
+    await drag(page, app.wakeButton, app.sleepButton); await is(app, 'Asleep', 1);
+  });
 });
 test('a double tap on Wake up opens nothing; a later tap on Awake adds a forgotten sleep', async ({ app }) => {
   await app.open(asleep());
@@ -48,10 +51,13 @@ test('a finger that never reports lifting changes nothing, and new entries show 
   await is(app, 'Asleep', 1);
   await expect(app.act('diaper')).toContainText('just now');
 });
-test('the other phone starts the sleep during a drag to Sleep', { tag: '@touch' }, async ({ app, page }) => {
-  await app.open({ entries: [sleep(at('13:00'), at('15:00'))] });
-  await drag(page, app.wakeButton, app.sleepButton, () => app.put({ entries: [sleep(NOW - MIN, null)] }));
-  await is(app, 'Asleep', 1);
+test.describe(() => {
+  test.use(MOTION);
+  test('the other phone starts the sleep during a drag to Sleep', { tag: '@touch' }, async ({ app, page }) => {
+    await app.open({ entries: [sleep(at('13:00'), at('15:00'))] });
+    await drag(page, app.wakeButton, app.sleepButton, () => app.put({ entries: [sleep(NOW - MIN, null)] }));
+    await is(app, 'Asleep', 1);
+  });
 });
 test('a sleep too long to be true asks for the real time first', async ({ app }) => {
   await app.open(asleep(26));
@@ -59,9 +65,12 @@ test('a sleep too long to be true asks for the real time first', async ({ app })
   await expect(app.field('Fell asleep')).toHaveValue('2026-12-24T14:10');
   await expect(app.field('Woke up')).toHaveValue('2026-12-25T16:10');
 });
-test('a drag also asks about a sleep too long to be true', { tag: '@touch' }, async ({ app, page }) => {
-  await app.open(asleep(26));
-  await drag(page, app.sleepButton, app.wakeButton); await is(app, 'Asleep', 1, true);
+test.describe(() => {
+  test.use(MOTION);
+  test('a drag also asks about a sleep too long to be true', { tag: '@touch' }, async ({ app, page }) => {
+    await app.open(asleep(26));
+    await drag(page, app.sleepButton, app.wakeButton); await is(app, 'Asleep', 1, true);
+  });
 });
 test('of two running sleeps, the too long one is asked about', async ({ app }) => {
   await app.open({ entries: [sleep(NOW - 60 * MIN, null), sleep(NOW - 26 * 60 * MIN, null)] });

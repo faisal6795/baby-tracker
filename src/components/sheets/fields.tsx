@@ -4,6 +4,7 @@ import { local } from '../../lib/entries.ts';
 import { MIN } from '../../lib/stats.ts';
 import type { Values } from '../../lib/types.ts';
 import { useUi } from '../../store/ui.ts';
+import { GlassButton } from '../ui/GlassButton.tsx';
 
 // For changes made by a button; typing is noticed by the sheet itself.
 export const setDirty = () => useUi.setState({ dirty: true });
@@ -16,7 +17,7 @@ export function Form({ save, button = 'Save', after, children }: { save: (v: Val
     const f = ev.currentTarget, error = save(Object.fromEntries(new FormData(f)) as Values);
     // Not React state: the sheet writes "Not saved yet" in the same place, and the next error has to replace it.
     if (error) f.querySelector('.error')!.textContent = error;
-  }}>{children}<p className="error" role="alert" /><button className="btn">{button}</button>{after}</form>;
+  }}>{children}<p className="error" role="alert" /><GlassButton type="submit" className="btn">{button}</GlassButton>{after}</form>;
 }
 
 export function When({ name = 'start', text = 'Time', t }: { name?: 'start' | 'end'; text?: string; t?: number | null }) {

@@ -9,7 +9,7 @@ test.describe('with motion', () => {
 
   test('the loading screen lifts, tabs and sheets open and close', async ({ app, page }) => {
     await app.open({ entries: [sleep(at('15:10'), null)] });
-    await app.wakeButton.tap(); await expect(app.wakeButton).toHaveAttribute('aria-pressed', 'true');
+    await app.wakeButton.tap(); await expect(app.wakeButton).toHaveAttribute('aria-checked', 'true');
     await app.act('diaper').tap(); await app.title('Diaper');
     await app.button('Wet').tap(); await expect(app.sheet).toBeHidden();
     await expect(app.item('Wet diaper')).toHaveClass(/new/);
@@ -42,7 +42,7 @@ test.describe('with motion', () => {
   test('a pressed choice keeps its pill behind the other words', async ({ app, page }) => {
     await app.open(); await page.getByRole('button', { name: 'Settings' }).tap(); await app.title('Settings');
     await app.sheet.evaluate(n => Promise.all(n.getAnimations().map(a => a.finished)));
-    const last = app.button('System'), { x, y } = await last.evaluate(n => { const r = n.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+    const last = app.choice('System'), { x, y } = await last.evaluate(n => { const r = n.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
     await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - 90, y, { steps: 5 }); await page.waitForTimeout(150);
     await expect(last).toHaveCSS('transform', 'none', { timeout: 500 }); // a transform would lift its pill above them
     await page.mouse.up();

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { canRemind, demo, reminding, startReminders, stopReminders } from '../../store/log.ts';
 import { closeSheet, openSheet, toast, useUi } from '../../store/ui.ts';
 import { SheetHead } from './SheetHead.tsx';
+import { GlassButton } from '../ui/GlassButton.tsx';
 
 export function RemindersSheet() {
   return <><SheetHead title="Reminders" />
@@ -27,5 +28,5 @@ function Switch() {
   const turnOff = () => { stopReminders(); closeSheet(); toast('Reminders are off on this device'); };
   return <><p className="error" role="alert">{state === 'failed' && 'That did not work. Check the internet and try again.'}</p>
     {on ? <button className="btn quiet" onClick={turnOff}>Turn off</button>
-      : <button className="btn" disabled={state === 'busy'} onClick={turnOn}>{state === 'busy' ? 'Turning on…' : 'Turn on reminders'}</button>}</>;
+      : <GlassButton className="btn" disabled={state === 'busy'} onClick={turnOn}>{state === 'busy' ? 'Turning on…' : 'Turn on reminders'}</GlassButton>}</>;
 }

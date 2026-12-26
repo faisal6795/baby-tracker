@@ -86,8 +86,8 @@ test('the open timer follows someone else: start, switch, finish', async ({ app 
 
 test('a past feed', async ({ app }) => {
   await app.open({ entries: [feed(at('12:00'), 10)], paused: true });
-  await app.act('feed').tap(); await app.button('Past feed').tap();
-  await expect(app.button('Past feed')).toHaveAttribute('aria-pressed', 'true');
+  await app.act('feed').tap(); await app.choice('Past feed').tap();
+  await expect(app.choice('Past feed')).toHaveAttribute('aria-checked', 'true');
   await expect(app.field('Started').last()).toHaveValue('2026-12-25T15:50');
   await expect(app.field('Right').last()).toBeChecked(); // the side after Left
   const left = app.field('Left minutes'), right = app.field('Right minutes');
@@ -104,14 +104,14 @@ test('a past feed', async ({ app }) => {
 
 test('a past feed on one side started on that side', async ({ app }) => {
   await app.open({ entries: [feed(at('12:00'), 10)] });
-  await app.act('feed').tap(); await app.button('Past feed').tap();
+  await app.act('feed').tap(); await app.choice('Past feed').tap();
   await app.field('Left minutes').fill('9'); await app.button('Save').tap();
   await expect(app.sheet).toBeHidden();
   expect((await app.entries('feed'))[0]).toMatchObject({ left: 540, right: 0, first: 'L', side: 'L' });
 });
 
 test('a bottle, with plus and minus', async ({ app }) => {
-  await app.open(); await app.act('feed').tap(); await app.button('Bottle').tap();
+  await app.open(); await app.act('feed').tap(); await app.choice('Bottle').tap();
   const ml = app.field('Amount in ml').last();
   await expect(ml).toHaveValue('60');
   await app.button('5 ml more').tap(); await app.button('5 ml more').tap(); await app.button('5 ml less').tap();
@@ -125,7 +125,7 @@ test('a bottle, with plus and minus', async ({ app }) => {
   await expect(app.item('Bottle, 75 ml')).toContainText('Pumped milk');
   await expect(app.act('feed')).toContainText('just now, 75 ml');
   expect((await app.entries('feed'))[0]).toMatchObject({ mode: 'bottle', ml: 75, by: 'You' });
-  await app.act('feed').tap(); await app.button('Bottle').tap();
+  await app.act('feed').tap(); await app.choice('Bottle').tap();
   await expect(ml).toHaveValue('75'); // the last amount
 });
 
@@ -163,8 +163,8 @@ test('switching between timer, past feed and bottle keeps the sheet open', async
   await app.open({ entries: [sleep(at('13:00'), at('14:00'))] });
   await app.act('feed').tap();
   await expect(sides(app).nth(LEFT)).toContainText('Tap to start'); // no feed yet, so no side is suggested
-  await app.button('Bottle').tap(); await expect(app.field('Amount in ml').last()).toBeVisible();
-  await app.button('Past feed').tap(); await expect(app.field('Left minutes')).toBeVisible();
-  await app.button('Timer').tap(); await expect(sides(app)).toHaveCount(2);
-  await expect(app.button('Timer')).toHaveAttribute('aria-pressed', 'true');
+  await app.choice('Bottle').tap(); await expect(app.field('Amount in ml').last()).toBeVisible();
+  await app.choice('Past feed').tap(); await expect(app.field('Left minutes')).toBeVisible();
+  await app.choice('Timer').tap(); await expect(sides(app)).toHaveCount(2);
+  await expect(app.choice('Timer')).toHaveAttribute('aria-checked', 'true');
 });

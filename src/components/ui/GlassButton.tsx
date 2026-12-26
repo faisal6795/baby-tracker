@@ -1,8 +1,6 @@
 import type { ButtonHTMLAttributes } from 'react';
-import { useGlass } from '../glass/useGlass.ts';
+import { Glass } from '../glass/Glass.tsx';
 
-// A button on a page (not in a sheet) that gets the liquid glass once it has loaded.
-export function GlassButton({ children, ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
-  const { layer } = useGlass();
-  return <button type="button" data-glass-host={layer ? '' : undefined} {...props}>{layer}{children}</button>;
-}
+// A button of liquid glass, in the colour its CSS gives it.
+export const GlassButton = ({ children, type = 'button', ...props }: ButtonHTMLAttributes<HTMLButtonElement>) =>
+  <button type={type} data-glass-host="" {...props}><Glass is="button" />{children}</button>;
