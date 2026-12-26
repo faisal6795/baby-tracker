@@ -33,17 +33,14 @@ test('mark the next vaccines as given', async ({ app }) => {
   await expect(hero(app)).not.toContainText('Moved');
 });
 
-test('a visit marked by mistake can be cleared again', async ({ app, browserName }) => {
+for (const how of ['by hand', 'with the button']) test(`a visit marked by mistake can be cleared again, ${how}`, async ({ app }) => {
   await app.open({ visits: [visit('w6', at('12:00'))] }); await app.go('Health');
   await row(app, '6 weeks').getByRole('button').tap();
-  await app.field('Given on').fill(''); await app.button('Save').tap();
-  if (browserName === 'webkit') { // a known fault: WebKit calls an emptied date field invalid, so the form is not sent
-    await app.refused('Given on'); await expect(app.sheet).toBeVisible();
-    expect((await app.data()).visits[0].given).toBe(at('12:00'));
-    return;
-  }
+  if (how === 'by hand') await app.field('Given on').fill(''); else await app.button('Not given yet').tap();
+  await expect(app.field('Given on')).toHaveValue(''); await app.button('Save').tap();
   await expect(app.toast).toContainText('Vaccine date saved');
   await expect(row(app, '6 weeks')).toHaveClass(/now/);
+  expect((await app.data()).visits[0].given).toBe(null);
 });
 
 test('dates given that can’t be right', async ({ app }) => {
