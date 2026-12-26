@@ -132,6 +132,7 @@ export async function finger(page: Page) {
       const from = spot;
       for (let i = 1; i <= 8; i++) { spot = { x: from.x + dx * i / 8, y: from.y + dy * i / 8 }; time += .01; await send('touchMove'); }
     },
+    async second(x: number, y: number) { await chrome.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...spot, id: 0 }, { x, y, id: 1 }], timestamp: time }); },
     async up() { time += 1; await send('touchEnd'); }, // rests first, or the page would go on scrolling
     cancel: () => send('touchCancel'),
   };

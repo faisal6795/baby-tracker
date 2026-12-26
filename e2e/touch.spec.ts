@@ -1,6 +1,6 @@
 // Tabs, swipes, dragged pills and pull to refresh, with a real finger in Chrome.
 import type { Page } from '@playwright/test';
-import { at, diaper, drag, expect, finger, middle, test } from './app.ts';
+import { at, diaper, drag, expect, finger, middle, sleep, test } from './app.ts';
 
 const TOUCH = { tag: '@touch' };
 const NOW = at('16:10');
@@ -166,6 +166,36 @@ test('pull down to refresh', TOUCH, async ({ app, page }) => {
   await expect(app.toast).toContainText('Up to date');
   await expect(pull).toBeHidden();
   await expect(page.locator('#cheer')).toBeVisible(); // the 3rd refresh
+});
+
+test('a pull ends with a second finger, and when what is under the finger changes or goes', TOUCH, async ({ app, page }) => {
+  await page.setViewportSize({ width: 390, height: 1400 }); // the list has to be in reach without scrolling
+  await app.open({ entries: [diaper(NOW - 60_000, 'wet', { id: 'd' })] }); const hand = await finger(page), pull = page.locator('#pull');
+  const petals = await middle(page.locator('.petals'));
+  await hand.down(petals.x, petals.y); await hand.by(0, 80); await expect(pull).toHaveClass(/held/);
+  await hand.second(100, 600); await expect(pull).toBeHidden(); await hand.up();
+  await hand.down(petals.x, petals.y); await hand.by(0, 80); await expect(pull).toHaveClass(/held/);
+  await app.put({ entries: [diaper(NOW - 60_000, 'wet', { id: 'd' }), sleep(NOW - 30_000, null)] }); await expect(page.locator('.sky')).toHaveClass(/asleep/);
+  await hand.up(); await expect(pull).toBeHidden();
+  const row = await middle(app.item('Wet diaper'));
+  await hand.down(row.x, row.y); await hand.by(0, 80); await expect(pull).toHaveClass(/held/);
+  await (await app.log()).evaluate(log => log.remove('entries', 'd')); await expect(app.item('Wet diaper')).toHaveCount(0);
+  await hand.up(); await expect(pull).toBeHidden();
+});
+
+test('a swipe held on the petals goes on when the other phone starts a sleep', TOUCH, async ({ app, page }) => {
+  await app.open({ entries: [] }); const hand = await finger(page), petals = await middle(page.locator('.petals'));
+  expect(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y + 90)?.closest('.petals'), petals)).toBe(false);
+  await hand.down(petals.x + 60, petals.y); await hand.by(-60);
+  await app.put({ entries: [sleep(NOW - 30_000, null)] }); await expect(page.locator('#view .sky')).toHaveClass(/asleep/);
+  await hand.by(-120); await hand.up(); await expect(heading(page)).toHaveText('History'); await expect.poll(() => left(page)).toBe(0);
+});
+
+test('a tab tapped while the page still slides wins', TOUCH, async ({ app, page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' }); await app.open(); const hand = await finger(page);
+  await page.evaluate(() => addEventListener('pointerup', () => setTimeout(() => (document.querySelectorAll('[role=tab]')[2] as HTMLElement).click(), 90), { once: true }));
+  await hand.down(300, 300); await hand.by(-200); await hand.up();
+  await expect(heading(page)).toHaveText('Charts'); await page.waitForTimeout(400); await expect(heading(page)).toHaveText('Charts'); await expect(page.locator('.peek')).toHaveCount(0);
 });
 
 test('a sideways pull is a swipe, not a refresh', TOUCH, async ({ app, page }) => {

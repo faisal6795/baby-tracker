@@ -34,12 +34,16 @@ export function PullToRefresh() {
       if (!typing()) toast(ok ? 'Up to date' : 'No connection. This is what is saved on this phone.', [], ok ? 2000 : 7000);
       soon('refresh', 600);
     }
+    const letGo = () => { if (pull) { pull = null; drop(0); } };
     const onPage = (ev: TouchEvent) => (ev.target as Element).closest('#view');
     // React's own touch listeners can't stop the page from scrolling, so these are the browser's.
     document.addEventListener('touchstart', ev => {
       if (!onPage(ev)) return; // a second finger on the bar or a message is not part of the pull
       const [f] = ev.touches;
+      if (pull) drop(0); // a second finger ends it
       pull = !busy && !useLog.getState().gate && scrollY <= 0 && ev.touches.length === 1 ? { x: f.clientX, y: f.clientY } : null;
+      // Not on the document: if what is under the finger leaves the page meanwhile, only that element still hears it lift.
+      if (pull) for (const type of ['touchend', 'touchcancel']) ev.target!.addEventListener(type, letGo, { once: true, signal });
     }, { signal, passive: true });
     document.addEventListener('touchmove', ev => {
       if (!pull) return;
@@ -51,9 +55,6 @@ export function PullToRefresh() {
       drop(by, 'held');
       if (by === FAR) start(); // the circle is full
     }, { signal, passive: false });
-    const letGo = (ev: TouchEvent) => { if (pull && onPage(ev)) { pull = null; drop(0); } };
-    document.addEventListener('touchend', letGo, { signal });
-    document.addEventListener('touchcancel', letGo, { signal });
     return () => stop.abort();
   }, []);
   return <div id="pull" aria-hidden="true" ref={box}><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="22" /><circle className="arc" cx="28" cy="28" r="22" pathLength="1" /></svg><svg className="face" viewBox="8 14 84 78"><g fill="#f6d3b5"><circle cx="19" cy="54" r="7.500" /><circle cx="81" cy="54" r="7.500" /></g><circle cx="50" cy="53" r="32" fill="#fbe3cb" /><g fill="#ff9dbf"><circle cx="31.500" cy="64" r="4.800" /><circle cx="68.500" cy="64" r="4.800" /></g><path fill="none" stroke="#12303f" strokeWidth="4.500" strokeLinecap="round" d="M50 22c-7 1-8 11 0 11 6 0 6-8 1-8M44.500 67q5.500 4.500 11 0M30.500 53q6.500 6.500 13 0M56.500 53q6.500 6.500 13 0" /></svg></div>;

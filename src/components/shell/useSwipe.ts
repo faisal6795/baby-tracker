@@ -59,14 +59,15 @@ export function useSwipe() {
       s.done = true;
       const { dx, next, page, width } = s, by = s.dir! * width, far = Math.abs(dx), fast = far / Math.max(1, ev.timeStamp - s.t) > 0.4;
       const go = ev.type === 'pointerup' && next && (far > width * 0.3 || (fast && far > 30)), to = go ? -by : 0, from = next ? dx : dx / 4;
-      const o: KeyframeAnimationOptions = { fill: 'forwards' }, was = view();
+      const o: KeyframeAnimationOptions = { fill: 'forwards' }, was = view(), { tab } = useUi.getState();
       const a = move(was, [{ transform: shift(from) }, { transform: shift(to) }], 220, o);
       const b = page && move(page, [{ transform: shift(from + by) }, { transform: shift(to + by) }], 220, o);
       const finish = () => {
         if (swipe !== s) return;
         swipe = null; was.style.transform = '';
         page?.removeAttribute('style'); b?.cancel(); // this page stays and becomes the open one
-        if (go) openTab(next);
+        const now = useUi.getState(), tapped = now.tab !== tab || (now.heading && now.heading !== next); // another tab, while the page was sliding
+        if (go && !tapped) openTab(next);
         show(null); a?.cancel();
       };
       if (a) a.onfinish = finish; else finish();

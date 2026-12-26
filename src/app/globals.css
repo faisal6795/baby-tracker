@@ -82,7 +82,7 @@ svg { display: block; }
 .ring-track { fill: none; stroke: var(--sky-track); }
 .ring-sleep { fill: var(--sky-sleep); stroke: var(--sky-sleep); stroke-linejoin: round; }
 .ring-feed { stroke: var(--sky-feed); stroke-width: 4; stroke-linecap: round; }
-.petals { width: 100%; height: auto; }
+.petals { width: 100%; height: auto; pointer-events: none; } /* drawn anew when sleep starts or ends: a finger must not be holding on to them */
 .petals text { font-size: 13px; fill: var(--sky-soft); }
 .petals circle { fill: var(--sky-feed); }
 .petal { stroke: var(--sky-track); stroke-width: 14; stroke-linecap: round; }
