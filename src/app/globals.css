@@ -62,7 +62,7 @@ svg { display: block; }
 /* Sky */
 .sky {
   background: var(--sky); color: var(--sky-ink);
-  padding: calc(14px + var(--safe-top)) 20px 20px;
+  padding: calc(14px + var(--safe-top) + min(20px, var(--safe-top))) 20px 20px; /* some phones blur the page a little below their clock too */
 }
 .sky .top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
 .baby { min-width: 0; font-family: Futura, "Arial Rounded MT Bold", ui-rounded, system-ui, sans-serif; }

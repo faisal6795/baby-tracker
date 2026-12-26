@@ -1,5 +1,5 @@
 // The Asleep/Awake switch, the feed timer and the vaccine form: a mistake here saves wrong times and dates.
-import { App, at, drag, expect, feed, MIN, MOTION, sleep, test } from './app.ts';
+import { App, at, drag, expect, feed, finger, middle, MIN, MOTION, sleep, test } from './app.ts';
 
 const NOW = at('16:10');
 const asleep = (hours = 1) => ({ entries: [sleep(NOW - hours * 60 * MIN, null)] });
@@ -33,6 +33,17 @@ test('a double tap on Wake up opens nothing; a later tap on Awake adds a forgott
   await app.put({ entries: [{ id: last.id, end: last.end - 6000 }] });
   await app.wakeButton.tap(); await is(app, 'Awake', 0, true);
 });
+test.describe(() => {
+  test.use(MOTION);
+  test('a tap that slips a little changes it once', { tag: '@touch' }, async ({ app, page }) => {
+    await app.open({ entries: [sleep(at('15:00'), null)] }); const hand = await finger(page), to = await middle(app.wakeButton);
+    await hand.down(to.x, to.y); await hand.by(6, 2); await hand.up();
+    await expect.poll(async () => (await app.entries('sleep'))[0].end).not.toBeNull();
+    await page.waitForTimeout(900);
+    expect(await app.entries('sleep')).toHaveLength(1); await expect(app.sheet).toBeHidden();
+  });
+});
+
 test('two people tap Wake up: the later tap opens nothing', async ({ app }) => {
   await app.open({ ...asleep(), paused: true });
   const [running] = await app.entries('sleep');
