@@ -87,6 +87,21 @@ const FLOWS = {
     await a.c.setOffline(true); await a.diaper('Wet'); await a.p.locator('.pair button').first().click(); await until('says it is not sent', async () => /No connection/.test(await a.text('#view'))); await a.p.waitForTimeout(300); await a.p.reload(); await a.home(); await a.rows('Wet diaper').waitFor(); await a.rows('Asleep now').waitFor(); assert.equal((await list('diaper')).length, 0);
     await b.diaper('Dirty'); await a.c.setOffline(false); await b.rows('Wet diaper').waitFor({ timeout: 20000 }); await a.rows('Dirty diaper').waitFor({ timeout: 20000 }); await until('the line is gone', async () => !/No connection/.test(await a.text('#view'))); await a.quit(); await b.quit();
   },
+  async 'a later visit: the offline line, and changing a new entry'(url) {
+    const a = await Phone.open(url); await a.login('mama', 'Mama'); await a.diaper('Wet'); await until('stored', async () => (await list('diaper')).length === 1);
+    await until('kept on the phone', () => a.p.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.active && (await caches.keys()).length > 0 && Object.keys(localStorage).some(k => k.startsWith('mark:'))));
+    await a.p.reload(); await a.home(); await a.rows('Wet diaper').waitFor(); await a.p.waitForTimeout(1500);
+    // changed while online: no word about a save that failed
+    await a.p.evaluate(() => { window.said = []; new MutationObserver(() => window.said.push(document.querySelector('#toast')?.innerText)).observe(document.body, { subtree: true, childList: true, characterData: true }); });
+    await a.edit('Wet diaper'); await a.p.locator('#sheet [name=note]').fill('changed'); await a.p.locator('#sheet form .btn', { hasText: 'Save' }).click();
+    await until('change stored', async () => (await list('diaper'))[0].note === 'changed'); await a.p.waitForTimeout(500);
+    assert.deepEqual((await a.p.evaluate(() => window.said)).filter(t => /not|could|couldn/i.test(t ?? '')), []);
+    const line = async () => /No connection/.test(await a.text('#view'));
+    await a.c.setOffline(true); await a.p.waitForTimeout(500); assert.equal(await line(), false); // nothing is waiting yet
+    await a.diaper('Dirty'); await until('says it is not sent', line, 15000); await a.p.waitForTimeout(300);
+    await a.p.reload(); await a.home(); await a.rows('Dirty diaper').waitFor(); await until('still says so when opened again', line, 15000);
+    await a.c.setOffline(false); await until('sent', async () => (await list('diaper')).length === 2, 20000); await until('the line is gone', async () => !await line()); await a.quit();
+  },
   async 'a refused save comes back'(url) {
     const a = await Phone.open(url); await a.login('mama', 'Mama'); await a.diaper('Wet'); await until('stored', async () => (await list('diaper')).length); await rules("allow read: if request.auth != null; allow write: if false;");
     await a.diaper('Dirty'); await until('taken back', async () => !(await a.rows('Dirty diaper').count())); assert.equal(await a.rows('Wet diaper').count(), 1); assert.match(await a.text('#toast'), /not|could/i); await a.quit();

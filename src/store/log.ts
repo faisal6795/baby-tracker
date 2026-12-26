@@ -23,9 +23,9 @@ const records = new Map<string, Stored>(), failures: (() => void)[] = [];
 let fb: Fire, user: Pick<User, 'uid'> | null = null, markKey = '', confirmed = false; // confirmed: the server has sent everything at least once
 export const onFailure = (fn: () => void) => { failures.push(fn); };
 
-function changed(more: { unsent?: boolean } = {}) {
+function changed() {
   const data = toData(records, user?.uid);
-  useLog.setState({ data, ...more, ...(user && { gate: !confirmed ? 'loading' : !records.has('settings') ? 'setup' : !data.settings.me ? 'name' : null }) });
+  useLog.setState({ data, ...(user && { gate: !confirmed ? 'loading' : !records.has('settings') ? 'setup' : !data.settings.me ? 'name' : null }) });
 }
 const gate = (name: Gate) => useLog.setState({ gate: name });
 const load = (docs: QueryDocumentSnapshot[]) => docs.forEach(d => { const { updatedAt: _, ...fields } = d.data(); records.set(d.id, fields); });
@@ -36,12 +36,17 @@ async function undoRefused() {
   if (stored) { records.clear(); load(stored.docs); changed(); }
   failures.forEach(fn => fn());
 }
+// Counted here, because a question for recent changes leaves out what has no server time yet: everything still waiting to be sent.
+let waiting = 0, offline = false;
+const showUnsent = () => { const unsent = offline && waiting > 0; if (unsent !== useLog.getState().unsent) useLog.setState({ unsent }); };
+function untilSent(sending: Promise<void>) { waiting++; showUnsent(); sending.finally(() => { waiting--; showUnsent(); }); }
+
 function save(id: string, fields: object) {
   records.set(id, { ...records.get(id), ...fields });
   changed();
   if (demo) return;
   // Not awaited: offline, this finishes only once the phone is back online.
-  fb.fs.setDoc(fb.fs.doc(fb.log, id), { ...fields, updatedAt: fb.fs.serverTimestamp() }, { merge: true }).catch(err => { console.error(err); undoRefused(); });
+  untilSent(fb.fs.setDoc(fb.fs.doc(fb.log, id), { ...fields, updatedAt: fb.fs.serverTimestamp() }, { merge: true }).catch(err => { console.error(err); undoRefused(); }));
 }
 interface Items { entries: Entry | Draft; appointments: Appointment | AppointmentDraft; visits: SavedVisit; devices: Device }
 // `base` is the item as it was when the person opened it.
@@ -78,10 +83,12 @@ async function listen(uid: string) {
   let checked = false;
   changed();
   // Only changes since the last visit, with some overlap. Asking for everything on each opening would use up the free daily reads.
-  const query = mark ? fb.fs.query(fb.log, fb.fs.where('updatedAt', '>', fb.fs.Timestamp.fromMillis(mark - 5 * MIN))) : fb.log;
+  const everything = !mark, query = mark ? fb.fs.query(fb.log, fb.fs.where('updatedAt', '>', fb.fs.Timestamp.fromMillis(mark - 5 * MIN))) : fb.log;
+  untilSent(fb.fs.waitForPendingWrites(fb.db).catch(console.error)); // saves from an earlier visit
   fb.fs.onSnapshot(query, { includeMetadataChanges: true }, snap => {
-    const all = snap.docChanges(), docs = all.filter(c => c.type !== 'removed').map(c => c.doc), was = [confirmed, useLog.getState().unsent].join();
-    if (all.length > docs.length) undoRefused(); // records are never really deleted, so this is a save from an earlier visit being refused
+    const all = snap.docChanges(), docs = all.filter(c => c.type !== 'removed').map(c => c.doc), was = confirmed;
+    // Records are never really deleted, so this is a save from an earlier visit being refused. Among recent changes it only means: changed here, no server time yet.
+    if (everything && all.length > docs.length) undoRefused();
     load(docs);
     if (!snap.metadata.fromCache) {
       // The phone's address can change on its own, so it is checked once on every opening.
@@ -90,8 +97,8 @@ async function listen(uid: string) {
       mark = newest(mark, docs.map(d => d.data().updatedAt?.toMillis() ?? 0));
       if (mark) localStorage.setItem(markKey, String(mark));
     }
-    const unsent = snap.metadata.hasPendingWrites && snap.metadata.fromCache;
-    if (docs.length || was !== [confirmed, unsent].join()) changed({ unsent });
+    offline = snap.metadata.fromCache; showUnsent();
+    if (docs.length || was !== confirmed) changed();
   }, err => { console.error(err); gate('denied'); });
 }
 

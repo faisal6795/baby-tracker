@@ -9,14 +9,14 @@ globalThis.localStorage = { getItem: k => saved[k] ?? null, setItem: (k, v) => {
 
 const doc = (id, f) => ({ id, data: () => ({ ...f, updatedAt: f.updatedAt && { toMillis: () => f.updatedAt } }) });
 const g = globalThis.google = {
-  cache: new Map(), asked: null, refuse: false, sent: [],
+  cache: new Map(), earlier: Promise.resolve(), line: null, asked: null, refuse: false, sent: [],
   firestore: {
     initializeFirestore: () => ({}), persistentLocalCache: () => 0, persistentMultipleTabManager: () => 0, CACHE_SIZE_UNLIMITED: 0,
     collection: () => 'log', doc: (log, id) => id, serverTimestamp: () => null, Timestamp: { fromMillis: t => t },
     where: (field, op, from) => ({ field, op, from }), query: (log, w) => w,
     getDocsFromCache: async () => { const docs = [...g.cache].map(([id, f]) => doc(id, f)); return { docs, empty: !docs.length }; },
     onSnapshot: (query, o, next) => { g.asked = query; g.next = next; },
-    setDoc: async (id, f) => { if (g.refuse) throw Error('refused'); g.sent.push([id, f]); },
+    waitForPendingWrites: () => g.earlier, setDoc: async (id, f) => { await g.line; if (g.refuse) throw Error('refused'); g.sent.push([id, f]); },
   },
   auth: { getAuth: () => ({}), onAuthStateChanged: (auth, fn) => fn({ uid: 'u1' }) }, app: { initializeApp: () => ({}) },
 };
@@ -86,4 +86,17 @@ test('a storage error after a refused save keeps the log on the screen', async t
   g.refuse = true; g.cache = null; app.put('entries', { type: 'bath', start: 1, note: '' }); await tick();
   g.refuse = false; g.cache = copy; app.put('entries', { type: 'bath', start: 2, note: '' }); await tick();
   assert.deepEqual([now(app).gate, now(app).data.entries.length >= before, told], [null, true, 1]);
+});
+
+test('a later visit: what waits to be sent is said, and a changed new entry is not a refused save', async () => {
+  let back; g.line = g.earlier = new Promise(r => { back = r; });
+  const app = await openApp(); let told = 0; app.onFailure(() => { told += 1; });
+  assert.notEqual(g.asked, 'log');
+  assert.equal(now(app).unsent, false);
+  answer({}, true); assert.equal(now(app).unsent, true);               // saved on an earlier visit, opened without a connection
+  app.put('entries', { type: 'bath', start: 3, note: '' });
+  g.next({ docChanges: () => [{ type: 'removed', doc: doc('b', bath(T)) }], metadata: { fromCache: true, hasPendingWrites: false } });
+  back(); await tick();
+  assert.deepEqual([now(app).unsent, told], [false, 0]);
+  g.line = null; g.earlier = Promise.resolve();
 });
