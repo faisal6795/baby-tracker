@@ -13,7 +13,7 @@ export function Home() {
   return <>
     <Sky />
     <div className="pad">
-      {unsent && <p className="unsent" role="status">No connection. New entries are saved on this phone and will sync later.</p>}
+      {unsent && <p className="unsent" role="status">No connection. New entries are saved on this device and will sync later.</p>}
       <Tiles />
       <NextUp />
       <section className="group"><h2>Today <span>{`${dur(s.sleep)} sleep, ${plural(s.feeds, 'feed')}, ${plural(s.diapers, 'diaper')}`}</span></h2>

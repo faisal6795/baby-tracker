@@ -25,7 +25,7 @@ export function useSwipe() {
 
     addEventListener('pointerdown', ev => {
       const on = ev.target as Element;
-      if (ev.pointerType === 'mouse' || !ev.isPrimary || swipe?.done || useLog.getState().gate || ev.clientX < 16 || !on.closest('#view') || on.closest('.seg, .scroll')) return; // the very edge belongs to Safari
+      if (ev.pointerType === 'mouse' || !ev.isPrimary || swipe?.done || useLog.getState().gate || ev.clientX < 16 || !on.closest('#view') || on.closest('.seg, .scroll')) return; // the very edge belongs to the browser
       const page = view();
       if (swipe) { show(null); page.style.transform = ''; swiped = false; } // the last finger never reported lifting
       swipe = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: ev.timeStamp, left: page.offsetLeft, width: page.offsetWidth, dx: 0 };

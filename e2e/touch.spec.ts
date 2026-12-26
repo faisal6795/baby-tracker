@@ -155,7 +155,6 @@ test('the icons of the sleep switch change colour once the pill is past the midd
 
 test('pull down to refresh', TOUCH, async ({ app, page }) => {
   await app.open({ entries: [...long.entries] }); const hand = await finger(page), pull = page.locator('#pull');
-  await page.evaluate(() => localStorage.setItem('cheer', '{"refresh":2}'));
   await hand.down(200, 250); await hand.by(0, 120); // not far enough
   await expect(pull).toBeVisible(); await expect(pull).toHaveClass(/held/); await expect(pull).toHaveCSS('--by', '60px');
   await hand.up(); await expect(pull).toBeHidden(); await expect(app.toast).toBeHidden();
@@ -165,7 +164,6 @@ test('pull down to refresh', TOUCH, async ({ app, page }) => {
   await hand.down(200, 250); await hand.by(0, 150); await expect(pull).toHaveClass(/busy/); await hand.up(); // starts by itself when the circle is full
   await expect(app.toast).toContainText('Up to date');
   await expect(pull).toBeHidden();
-  await expect(page.locator('#cheer')).toBeVisible(); // the 3rd refresh
 });
 
 test('a pull ends with a second finger, and when what is under the finger changes or goes', TOUCH, async ({ app, page }) => {
@@ -236,8 +234,4 @@ test('behind a sheet the page stays still, a long sheet scrolls, and text can be
   expect(await stopped(text.x, text.y)).toBe(true);
   await field.focus(); expect(await stopped(text.x, text.y)).toBe(false); // moves the cursor
   await app.button('Close').tap();
-
-  await page.evaluate(() => localStorage.setItem('cheer', '{"open":2}'));
-  await app.comeBack(); await expect(page.locator('#cheer')).toBeVisible(); // the kind words
-  expect(await stopped(200, 20)).toBe(true);
 });

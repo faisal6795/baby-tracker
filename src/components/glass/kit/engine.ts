@@ -64,7 +64,7 @@ export type GlassFace = {
   dim?: number
   /** Coloured glass: its colour, and how much of it (it keeps some of the light and dark behind it). */
   tint?: { color: Rgb; alpha: number }
-  /** Corners that ease into the edges (a squircle, as Apple's are) in place of circular ones. */
+  /** Corners that ease into the edges (a squircle) in place of circular ones. */
   squircle?: boolean
   shadow: { y: number; sigma: number; alpha: number }
 }
@@ -2097,7 +2097,7 @@ void main() {
   glass = mix(glass, lineColor, smoothstep(-lineWidth - aa, -lineWidth + aa, dist) * lineAlpha);
   // An outline on the very edge, over that line: what is left of the line shows just inside it.
   if (uOutlineWidth > 0.0) glass = mix(glass, uOutline.rgb, smoothstep(-uOutlineWidth - aa, -uOutlineWidth + aa, dist) * uOutline.a);
-  // The light on a bezel's rim (Glisse's, as iOS draws it): a line brightest at the very edge
+  // The light on a bezel's rim (Glisse's): a line brightest at the very edge
   // and gone 1.22px in, slightly bowed. A light from the upper left lights the left side and the
   // top, its echo the right side and the bottom; it fades out over the corners between and is a
   // little wider on the two it faces.

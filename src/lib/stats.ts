@@ -9,7 +9,7 @@ export const weekStart = (t: number) => addDays(dayStart(t), -new Date(t).getDay
 export function addDays(t: number, n: number) { const d = new Date(t); d.setDate(d.getDate() + n); return +d; }
 const atHour = (day: number, h: number) => new Date(day).setHours(h, 0, 0, 0);
 
-// Overlapping sleeps (both parents logged the same nap) count once.
+// Overlapping sleeps (two people logged the same nap) count once.
 export function sleepSpans(entries: Entry[], from: number, to: number, now: number) {
   const spans = entries
     .filter(e => e.type === 'sleep')

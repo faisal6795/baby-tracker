@@ -4,7 +4,7 @@ import { schedule } from '../src/lib/vaccines.ts';
 import { MIN, HOUR, addDays, daysBetween } from '../src/lib/stats.ts';
 
 // Cloudflare's clock is UTC, and the shared date code uses the clock it runs on. So vaccine dates are moved to
-// India time for the calculation and back afterwards. shortcut: India only, change if the family moves.
+// India time for the calculation and back afterwards. shortcut: one fixed time zone, without summer time. For another place change both lines below.
 const IST = 5.5 * HOUR;
 const india = (t, o) => new Date(t).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', ...o });
 const LATE = 2 * HOUR; // still sent this long after its time, so a failed run loses nothing

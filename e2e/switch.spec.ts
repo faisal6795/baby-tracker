@@ -30,7 +30,7 @@ test('a double tap on Wake up opens nothing; a later tap on Awake adds a forgott
   await app.put({ entries: [{ id: last.id, end: last.end - 6000 }] });
   await app.wakeButton.tap(); await is(app, 'Awake', 0, true);
 });
-test('both parents tap Wake up: the later tap opens nothing', async ({ app }) => {
+test('two people tap Wake up: the later tap opens nothing', async ({ app }) => {
   await app.open({ ...asleep(), paused: true });
   const [running] = await app.entries('sleep');
   await app.put({ entries: [{ id: running.id, end: NOW - 2000 }] });
@@ -116,10 +116,10 @@ test('a note on a visit does not fix its date; a late visit before it still move
   await app.put({ visits: [{ id: 'w6', given: at('12:00', '2027-01-31'), note: '' }] });
   await open('10 weeks'); await expect(due).toHaveValue('2027-02-28'); // 28 days after the late visit
   await due.fill('2027-03-20'); await save();
-  await open('10 weeks'); await expect(due).toHaveValue('2027-03-20'); // a date chosen by a parent stays
+  await open('10 weeks'); await expect(due).toHaveValue('2027-03-20'); // a date chosen by hand stays
   await app.field('Note').fill('moved'); await save();
   await open('14 weeks');
-  await app.put({ visits: [{ id: 'w14', given: 5, note: '' }] }); // the other parent marks it as given while this form is open
+  await app.put({ visits: [{ id: 'w14', given: 5, note: '' }] }); // someone else marks it as given while this form is open
   await app.field('Note').fill('mine'); await save();
   expect(await saved('w14')).toMatchObject({ note: 'mine', given: 5 });
 });

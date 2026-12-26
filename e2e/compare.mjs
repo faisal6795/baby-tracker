@@ -27,7 +27,6 @@ const entry = text => tap('.item', text);
 const PAGE = ['#view', true], SHEET = ['#sheet > div', false];
 const SCREENS = {
   'a2-login': [[gate('login')], '#view'], 'a2-setup': [[gate('setup')], '#view'], 'a2-name': [[gate('name')], '#view'], 'a2-offline': [[gate('offline')], '#view'], 'a2-denied': [[gate('denied')], '#view'],
-  'a3-kind-words': [[p => p.locator('#cheer[open]').waitFor()], '#cheer > div', false, { cheer: true }],
   'b1-home-asleep': [[], ...PAGE], 'b2-home-awake': [[tap('.pair button', 'Wake up'), js(() => 0)], ...PAGE, { toast: false }],
   'b3-home-feeding': [[log(`t => { const s = Date.now() - 11 * 6e4; t.put('entries', { type: 'feed', mode: 'breast', start: s, end: null, left: 420, right: 0, first: 'L', side: 'R', runFrom: Date.now() - 228e3, note: '', by: 'You' }); }`)], ...PAGE],
   'b4-saved-message': [[tap('.pair button', 'Wake up')], '#toast'],
@@ -124,13 +123,13 @@ async function see(browser, port, [steps, part, full, options = {}], theme) {
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); });
   await page.addInitScript(theme => {
-    localStorage.theme = theme; localStorage.cheer = '{}';
+    localStorage.theme = theme;
     let n = 0; Math.random = () => 0.1 + n++ * 1e-9; // never twice the same: React needs that
     let id = 0; crypto.randomUUID = () => `made-up-${++id}`;
   }, theme);
   await page.clock.setFixedTime(NOW);
   try {
-    await page.goto(`http://localhost:${port}/?demo${options.cheer ? '&cheer' : ''}`);
+    await page.goto(`http://localhost:${port}/?demo`);
     await page.locator('#view > *').first().waitFor();
     await page.waitForFunction(() => document.getElementById('load').hidden);
     await still(page);

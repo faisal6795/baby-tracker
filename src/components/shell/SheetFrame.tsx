@@ -15,13 +15,14 @@ export function SheetFrame() {
     d.firstElementChild!.scrollTop = 0;
   }, [open, sheet]);
 
-  // Behind an open sheet or popup the page stays still. On an iPhone the CSS alone does not stop it, and React's touch listeners can't.
+  // Behind an open sheet the page stays still. In some browsers the CSS alone does not stop it, and React's touch listeners can't.
   useEffect(() => {
     const still = (ev: TouchEvent) => {
-      if (!ev.cancelable || ev.touches.length > 1 || !document.querySelector('dialog[open]')) return;
-      const d = box.current!, inner = d.firstElementChild!, on = ev.target as Element;
+      const d = box.current!;
+      if (!ev.cancelable || ev.touches.length > 1 || !d.open) return;
+      const inner = d.firstElementChild!, on = ev.target as Element;
       const typing = on === document.activeElement && on.matches('input, textarea'); // moving the cursor
-      const scrolls = d.open && !beside(d, ev.touches[0]) && inner.scrollHeight > inner.clientHeight;
+      const scrolls = !beside(d, ev.touches[0]) && inner.scrollHeight > inner.clientHeight;
       if (!typing && !scrolls) ev.preventDefault();
     };
     document.addEventListener('touchmove', still, { passive: false });

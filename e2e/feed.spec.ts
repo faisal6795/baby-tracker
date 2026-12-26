@@ -18,7 +18,7 @@ test('the timer: start, switch, pause, go on, finish, Undo', async ({ app, page 
 
   await sides(app).nth(LEFT).tap();
   await expect(sides(app).nth(LEFT)).toHaveAttribute('aria-pressed', 'true');
-  await expect(app.sheet).toContainText('The timer keeps going, and either of you can finish it.');
+  await expect(app.sheet).toContainText('The timer keeps going, and anyone who shares the log can finish it.');
   const { id } = (await app.entries('feed'))[0];
   expect(await app.entry(id)).toMatchObject({ mode: 'breast', start: NOW, end: null, left: 0, right: 0, first: 'L', side: 'L', runFrom: NOW, by: 'You' });
   await page.clock.runFor(65_000);
@@ -70,7 +70,7 @@ test('feeds started on both phones finish together', async ({ app }) => {
   expect((await app.entries('feed')).filter(e => e.end === null)).toHaveLength(0);
 });
 
-test('the open timer follows the other parent: start, switch, finish', async ({ app }) => {
+test('the open timer follows someone else: start, switch, finish', async ({ app }) => {
   await app.open(); await app.act('feed').tap();
   await expect(app.button('Finish feed')).toHaveCount(0);
   await app.put({ entries: [feed(NOW, 0, 0, { id: 'f', end: null, runFrom: NOW })] });

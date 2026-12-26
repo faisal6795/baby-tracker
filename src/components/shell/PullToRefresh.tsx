@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { refresh, useLog } from '../../store/log.ts';
 import { toast, useUi } from '../../store/ui.ts';
-import { cheerOpen, soon } from './Cheer.tsx';
 import { swiping } from './useSwipe.ts';
 
 const FAR = 70;
@@ -29,10 +28,9 @@ export function PullToRefresh() {
     async function start() {
       pull = null; busy = true; drop(FAR, 'busy');
       const [ok, renewed] = await Promise.all([refresh(), newVersion(), new Promise(r => setTimeout(r, 700))]), typing = () => useUi.getState().sheetOpen;
-      if (renewed && !typing() && !cheerOpen()) return location.reload(); // otherwise it opens next time, and nothing being typed is lost
+      if (renewed && !typing()) return location.reload(); // otherwise it opens next time, and nothing being typed is lost
       busy = false; drop(0); useUi.setState(s => ({ tick: s.tick + 1 }));
-      if (!typing()) toast(ok ? 'Up to date' : 'No connection. This is what is saved on this phone.', [], ok ? 2000 : 7000);
-      soon('refresh', 600);
+      if (!typing()) toast(ok ? 'Up to date' : 'No connection. This is what is saved on this device.', [], ok ? 2000 : 7000);
     }
     const letGo = () => { if (pull) { pull = null; drop(0); } };
     const onPage = (ev: TouchEvent) => (ev.target as Element).closest('#view');
@@ -50,7 +48,7 @@ export function PullToRefresh() {
       const dx = ev.touches[0].clientX - pull.x, dy = ev.touches[0].clientY - pull.y;
       if (swiping() || (!pull.on && dy <= Math.abs(dx))) { pull = null; drop(0); return; }
       pull.on = true;
-      if (ev.cancelable) ev.preventDefault(); // or the iPhone starts its own bounce
+      if (ev.cancelable) ev.preventDefault(); // or the browser starts its own bounce
       const by = Math.max(0, Math.min(FAR, dy / 2));
       drop(by, 'held');
       if (by === FAR) start(); // the circle is full

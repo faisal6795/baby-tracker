@@ -24,9 +24,9 @@ if (!process.env.FIRESTORE_EMULATOR_HOST) { // starts itself again with the emul
 const { project: P, auth: AU, firestore: FS } = DATABASE, PASS = 'made-up-pass';
 const own = { authorization: 'Bearer owner', 'content-type': 'application/json' }, must = async r => { if (!r.ok) throw Error(`${r.status} ${await r.text()}`); return r.json(); };
 const rules = who => fetch(`${FS}/emulator/v1/projects/${P}:securityRules`, { method: 'PUT', headers: own, body: JSON.stringify({ rules: { files: [{ name: 'r', content: `rules_version='2'; service cloud.firestore { match /databases/{d}/documents { match /{x=**} { ${who} } } }` }] } }) }).then(must);
-const PARENTS = "allow read, write: if request.auth != null && request.auth.uid in ['mama', 'papa'];";
+const FAMILY = "allow read, write: if request.auth != null && request.auth.uid in ['mama', 'papa'];";
 async function clean() {
-  await rules(PARENTS); await fetch(`${FS}/emulator/v1/projects/${P}/databases/(default)/documents`, { method: 'DELETE', headers: own }).then(must); await fetch(`${AU}/emulator/v1/projects/${P}/accounts`, { method: 'DELETE', headers: own }).then(must);
+  await rules(FAMILY); await fetch(`${FS}/emulator/v1/projects/${P}/databases/(default)/documents`, { method: 'DELETE', headers: own }).then(must); await fetch(`${AU}/emulator/v1/projects/${P}/accounts`, { method: 'DELETE', headers: own }).then(must);
   for (const u of ['mama', 'papa', 'other']) await fetch(`${AU}/identitytoolkit.googleapis.com/v1/projects/${P}/accounts`, { method: 'POST', headers: own, body: JSON.stringify({ localId: u, email: `${u}@example.com`, password: PASS }) }).then(must);
 }
 const un = v => ('mapValue' in v ? Object.fromEntries(Object.entries(v.mapValue.fields ?? {}).map(([k, x]) => [k, un(x)])) : 'integerValue' in v ? +v.integerValue : Object.values(v)[0]);
@@ -40,7 +40,6 @@ class Phone {
   static async open(url, dir) { const p = new Phone(); p.dir = dir; p.url = url; await p.start(); return p; }
   async start(opts = {}) {
     this.c = this.dir ? await chromium.launchPersistentContext(this.dir, { channel: 'chrome', ...PHONE, ...opts }) : await (this.b = await chromium.launch({ channel: 'chrome' })).newContext(PHONE);
-    await this.c.addInitScript(() => localStorage.setItem('cheer', JSON.stringify({ opens: 1, refreshes: 1 })));
     this.p = this.c.pages()[0] ?? await this.c.newPage(); this.p.setDefaultTimeout(6000); this.errors = []; this.p.on('pageerror', e => this.errors.push(e.message)); this.p.on('console', m => m.type() === 'error' && this.errors.push(m.text()));
     await this.p.goto(this.url);
   }

@@ -10,10 +10,9 @@ import type { Appointment, AppointmentDraft, Data, Device, Draft, Entry, Gate, L
 
 // While the page is built there is no browser yet; nothing below is used then.
 const { search, hostname } = typeof location === 'undefined' ? { search: '', hostname: '' } : location;
-const params = new URLSearchParams(search), onMac = ['localhost', '127.0.0.1'].includes(hostname);
-export const demo = onMac && params.has('demo');
-export const cheerNow = demo && params.has('cheer'); // ?demo&cheer shows the kind words every time
-const space = onMac && params.get('space') === 'test' ? 'test' : 'log'; // ?space=test keeps trials out of the real log
+const params = new URLSearchParams(search), onLocal = ['localhost', '127.0.0.1'].includes(hostname);
+export const demo = onLocal && params.has('demo');
+const space = onLocal && params.get('space') === 'test' ? 'test' : 'log'; // ?space=test keeps trials out of the real log
 
 // gate: the screen to show instead of the app, or null. unsent: something saved here has not reached the server.
 export const useLog = create<{ data: Data; gate: Gate; unsent: boolean }>()(() => ({ data: toData(new Map()), gate: 'loading', unsent: false }));
@@ -128,7 +127,7 @@ async function showSample() {
   user = { uid: 'demo' }; confirmed = true;
   records.set('settings', { ...settings, list: 'settings', people: { demo: me }, dob: [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-') });
   for (const [list, items] of Object.entries(lists)) for (const { id, ...fields } of items as Entry[]) records.set(id, { ...fields, list: list as List });
-  // For the end-to-end tests: a way to play the other parent.
+  // For the end-to-end tests: a way to play someone else who shares the log.
   Object.assign(window, { testLog: { get data() { return useLog.getState().data; }, status: { get gate() { return useLog.getState().gate; }, set gate(g) { gate(g); }, get unsent() { return useLog.getState().unsent; }, set unsent(unsent) { useLog.setState({ unsent }); } }, put, remove: (_: List, id: string) => remove(id), setting } });
   changed();
 }

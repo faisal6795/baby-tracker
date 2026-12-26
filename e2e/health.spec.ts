@@ -124,7 +124,7 @@ test('appointments: add, edit, delete, Undo', async ({ app, page }) => {
   await expect(app.tab('Health')).toHaveAttribute('aria-selected', 'true');
 
   await all.tap(); await app.title('Edit appointment');
-  await app.put({ appointments: [{ id: saved.id, place: 'Hospital' }] }); // the other parent, meanwhile
+  await app.put({ appointments: [{ id: saved.id, place: 'Hospital' }] }); // someone else, meanwhile
   await app.field('Date and time').fill('2026-12-27T09:30'); await app.button('Save appointment').tap();
   await expect(all).toContainText(/9:30 am, Hospital.*in 2 days/is);
 

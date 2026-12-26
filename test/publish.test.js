@@ -46,9 +46,9 @@ test('a build with a missing or too few files is refused', t => {
 
 test('the database rules get the IDs from .env, and are not written without them', t => {
   const target = join(folder(t), 'rules');
-  for (const FIREBASE_PARENT_UIDS of ['', 'abc,', "a'b"]) assert.notEqual(run('rules.mjs', target, { FIREBASE_PARENT_UIDS }).status, 0);
+  for (const FIREBASE_USER_UIDS of ['', 'abc,', "a'b"]) assert.notEqual(run('rules.mjs', target, { FIREBASE_USER_UIDS }).status, 0);
   assert.equal(existsSync(target), false);
-  run('rules.mjs', target, { FIREBASE_PARENT_UIDS: 'abc, def' });
+  run('rules.mjs', target, { FIREBASE_USER_UIDS: 'abc, def' });
   assert.match(readFileSync(target, 'utf8'), /request\.auth\.uid in \['abc', 'def'\];/);
 });
 

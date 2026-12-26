@@ -7,7 +7,7 @@ import { SheetHead } from './SheetHead.tsx';
 
 export function VisitSheet({ visit: v, base }: Omit<Extract<Sheet, { is: 'visit' }>, 'is'>) {
   const given = useRef<HTMLInputElement>(null);
-  const recheck = () => given.current!.setCustomValidity(''); // WebKit goes on calling an emptied date invalid, and then won't send the form
+  const recheck = () => given.current!.setCustomValidity(''); // some browsers go on calling an emptied date invalid, and then won't send the form
   return <><SheetHead title={vaccinesAt(v)} />
     <Form save={values => saveVisit(v, base, values)}><p>{v.list.join(', ')}</p>{v.hint && <p className="muted">{v.hint}</p>}
       <label>Due on<input type="date" name="due" defaultValue={day(v.due)} required /></label>

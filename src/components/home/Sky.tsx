@@ -27,7 +27,7 @@ export function Sky() {
     if (wasAsleep !== null && wasAsleep !== asleep && useUi.getState().tab === 'home') redraw();
     wasAsleep = asleep;
   }, [asleep]);
-  // Safari would mix the buttons' own colour fade into this one.
+  // Some browsers would mix the buttons' own colour fade into this one.
   useLayoutEffect(() => { header.current!.querySelectorAll<HTMLElement>('.pair button, .me').forEach(b => { b.style.transition = changed ? 'none' : ''; }); }, [changed]);
 
   return <header ref={header} className={`sky${asleep ? ' asleep' : ''}${changed ? ' changed' : ''}`} onAnimationEnd={ev => { if (ev.animationName === 'settle') setChanged(false); }}>

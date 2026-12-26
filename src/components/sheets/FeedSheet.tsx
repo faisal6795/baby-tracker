@@ -16,7 +16,7 @@ const MODES: Choice<FeedMode>[] = [{ value: 'timer', label: 'Timer' }, { value: 
 export function FeedSheet({ sheet }: { sheet: Extract<Sheet, { is: 'feed' }> }) {
   const [taps, tapped] = useReducer((n: number) => n + 1, 0), timer = sheet.mode === 'timer';
   // One div for both looks: the switch stays in place, so its pill can slide. Each tap on it starts a new form.
-  // The title is made again too, or Chrome leaves its text up to a pixel off when the sheet changes height.
+  // The title is made again too, or some browsers leave its text up to a pixel off when the sheet changes height.
   return <><SheetHead key={sheet.mode} title="Feed" />
     <div className={timer ? 'stack' : undefined} style={timer ? undefined : { marginBottom: 16 }}>
       <Segmented aria-label="Kind of feed" choices={MODES} value={sheet.mode} onPick={mode => { openFeed(mode); tapped(); }} />
@@ -25,7 +25,7 @@ export function FeedSheet({ sheet }: { sheet: Extract<Sheet, { is: 'feed' }> }) 
     {sheet.mode !== 'timer' && <EntryForm key={taps} draft={sheet.draft} />}</>;
 }
 
-// Follows the log: the other parent may switch sides or finish while this is open.
+// Follows the log: someone else may switch sides or finish while this is open.
 function Timer() {
   const entries = useLog(s => s.data.entries), live = running(entries, 'feed'), next = nextSide(entries);
   const button = (s: Side) => {
@@ -34,6 +34,6 @@ function Timer() {
   };
   // New buttons for every change: the colour switches at once, without a fade.
   return <><div className="sides" key={live && [live.id, live.side, live.runFrom, live.left, live.right].join()}>{button('L')}{button('R')}</div>
-    {live ? <><button className="btn" onClick={endFeed}>Finish feed</button><p className="muted">You can close this. The timer keeps going, and either of you can finish it.</p></>
+    {live ? <><button className="btn" onClick={endFeed}>Finish feed</button><p className="muted">You can close this. The timer keeps going, and anyone who shares the log can finish it.</p></>
       : <p className="muted">Tap a side to start. Tap the other side to switch.</p>}</>;
 }

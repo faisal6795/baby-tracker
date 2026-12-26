@@ -5,7 +5,6 @@ import { connect, onFailure, useLog } from '../../store/log.ts';
 import { closeSheet, toast, useUi } from '../../store/ui.ts';
 import { lookAgain } from '../glass/lookAgain.ts';
 import { loadGlass } from '../glass/useGlass.ts';
-import { Cheer, soon } from './Cheer.tsx';
 import { Pages } from './Pages.tsx';
 import { PullToRefresh } from './PullToRefresh.tsx';
 import { Reveal } from './Reveal.tsx';
@@ -29,20 +28,14 @@ export function App() {
     const again = () => { day = dayStart(Date.now()); useUi.setState(s => ({ tick: s.tick + 1 })); };
     // "20 min ago" labels and the ring move on their own; also after unlocking the phone.
     const minute = setInterval(() => { if (!document.hidden && (useUi.getState().tab === 'home' || day !== dayStart(Date.now()))) again(); }, MIN);
-    // An iPhone keeps the app open in the background, so coming back to it counts as opening it.
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { again(); soon('open', 600); } }, { signal });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); }, { signal });
     phoneDark.addEventListener('change', lookAgain, { signal });
-    // Safari on iPhone shows :active styles only when the page listens for touches.
+    // Some browsers show :active styles only when the page listens for touches.
     document.addEventListener('touchstart', () => {}, { signal, passive: true });
     return () => { stop.abort(); clearInterval(minute); };
   }, []);
 
-  useEffect(() => {
-    if (gate) return closeSheet();
-    // Once the petals have filled. The page also reloads by itself after a pull that found a new version: that is a refresh.
-    const [visit] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
-    soon(visit?.type === 'reload' ? 'refresh' : 'open', 1200);
-  }, [gate]);
+  useEffect(() => { if (gate) closeSheet(); }, [gate]);
 
-  return <><Pages /><Tabs /><SheetFrame /><Cheer /><Toast /><PullToRefresh /><Reveal /><TopStrip /></>;
+  return <><Pages /><Tabs /><SheetFrame /><Toast /><PullToRefresh /><Reveal /><TopStrip /></>;
 }

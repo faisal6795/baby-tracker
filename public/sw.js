@@ -14,7 +14,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of old.slice(0, -1)) await caches.delete(k);
   await self.clients.claim();
 })()));
-// iPhones stop delivering if a message ever shows nothing, so there is always something to show.
+// Some systems stop delivering if a message ever shows nothing, so there is always something to show.
 self.addEventListener('push', e => {
   let m = {};
   try { m = e.data.json().data ?? {}; } catch { /* shown as the plain text below */ }

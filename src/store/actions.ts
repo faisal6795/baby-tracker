@@ -29,7 +29,7 @@ function resume(id: string) {
   useUi.setState({ toast: null });
 }
 export function deleteEntry(draft: Draft) {
-  const e = byId(draft.id!) ?? draft as Entry; // as it is now, so Undo keeps what the other parent changed
+  const e = byId(draft.id!) ?? draft as Entry; // as it is now, so Undo keeps what someone else changed
   remove(e.id); closeSheet();
   toast('Entry deleted', [{ label: 'Undo', run: () => { put('entries', e); toast('Entry restored'); } }]);
 }
@@ -137,7 +137,7 @@ export function saveDose(next: 'log' | 'set', v: Values) {
   setting({ vitd: v.dose.trim() }); closeSheet();
   if (next === 'log') logVitamin(); else toast('Vitamin D dose saved');
 }
-// Used once to set up the log (then with the parent's own name), later from Settings.
+// Used once to set up the log (then with the person's own name), later from Settings.
 export function saveBaby(v: Values) {
   const name = v.name.trim(), own = v.me?.trim();
   if (!name || own === '') return 'Enter the name.';

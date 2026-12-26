@@ -29,7 +29,7 @@ test('Wake up ends it now, and Undo lets it run on', async ({ app }) => {
   expect((await app.entry('s'))!.end).toBe(null);
 });
 
-test('Undo does not open a second sleep when the other parent has started one', async ({ app }) => {
+test('Undo does not open a second sleep when someone else has started one', async ({ app }) => {
   await app.open({ entries: [sleep(at('15:10'), null, { id: 's' })] });
   await app.wakeButton.tap();
   await expect(app.toast).toContainText('Slept');
@@ -65,7 +65,7 @@ test('a sleep just under 16 hours ends without a question', async ({ app }) => {
   await expect(app.sheet).toBeHidden();
 });
 
-test('a sleep over 16 hours is saved with the time the parent gives', async ({ app }) => {
+test('a sleep over 16 hours is saved with the time you give', async ({ app }) => {
   await app.open({ entries: [sleep(at('00:08'), null, { id: 's' })] });
   await app.wakeButton.tap();
   await app.title('Edit sleep');

@@ -4,7 +4,7 @@ import { at, diaper, expect, other, sleep, test } from './app.ts';
 const WARNING = 'Not saved yet. Tap Save to keep this, or Close to discard it.';
 const outside = { x: 195, y: 60 };
 
-test('edit an entry, by either parent', async ({ app }) => {
+test('edit an entry, by anyone', async ({ app }) => {
   await app.open({ entries: [diaper(at('15:00'), 'wet', { id: 'd' }), other('bath', at('10:00'), { by: undefined })] });
   await app.item('Bath').tap(); await app.title('Edit bath');
   await expect(app.sheet).toContainText('From your previous app');
@@ -90,7 +90,7 @@ test('a change from the other phone leaves an open form alone, and saving sends 
   expect(await app.entry('s')).toMatchObject({ end: at('16:00'), note: 'In the pram' });
 });
 
-test('an untouched field does not undo the other parent’s edit', async ({ app }) => {
+test('an untouched field does not undo someone else’s edit', async ({ app }) => {
   await app.open({ entries: [diaper(at('15:00'), 'wet', { id: 'd' })] });
   await app.item('Wet diaper').tap();
   await app.put({ entries: [{ id: 'd', note: 'Rash', kind: 'both' }] });

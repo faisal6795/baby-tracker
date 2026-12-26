@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   robots: 'noindex',
   icons: { apple: '/icon-180.png' },
   appleWebApp: { title: 'Baby Tracker', statusBarStyle: 'black-translucent' },
-  other: { 'apple-mobile-web-app-capable': 'yes' }, // Next writes only the newer name, which older iPhones don't know
+  other: { 'apple-mobile-web-app-capable': 'yes' }, // Next writes only the newer name, which older browsers don't know
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 

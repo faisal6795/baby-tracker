@@ -21,10 +21,10 @@ const yourName = <label>Your name<input name="me" autoComplete="given-name" requ
 export function GateScreen({ gate }: { gate: Exclude<Gate, null | 'loading'> }) {
   switch (gate) {
     case 'offline': return <Message title="No connection" text="The app needs the internet the first time it opens." />;
-    case 'denied': return <Message title="Can’t open the log" text="The database refused this account. In Firebase, check that both User UIDs are in the Firestore rules, then try again." />;
-    case 'login': return <GateForm key={gate} title="Baby Tracker" text="Log in once. This phone stays logged in." button="Log in" send={logIn}>
+    case 'denied': return <Message title="Can’t open the log" text="The database refused this account. In Firebase, check that this account’s User UID is in the Firestore rules, then try again." />;
+    case 'login': return <GateForm key={gate} title="Baby Tracker" text="Log in once. This device stays logged in." button="Log in" send={logIn}>
       <label>Email<input type="email" name="email" autoComplete="username" required /></label><label>Password<input type="password" name="password" autoComplete="current-password" required /></label></GateForm>;
-    case 'setup': return <GateForm key={gate} title="Set up the log" text="You only do this once. The other phone gets it too." button="Start" send={saveBaby}>
+    case 'setup': return <GateForm key={gate} title="Set up the log" text="You only do this once. Everyone who shares the log gets it too." button="Start" send={saveBaby}>
       <label>Baby’s name<input name="name" autoComplete="off" required /></label><label>Date of birth<input type="date" name="dob" max={local(Date.now()).slice(0, 10)} required /></label>{yourName}</GateForm>;
     case 'name': return <GateForm key={gate} title="Who is this?" text="Your name shows next to the entries you add." button="Continue" send={saveMe}>{yourName}</GateForm>;
   }

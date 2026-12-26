@@ -50,8 +50,8 @@ test('reminders are off with made-up entries, and there is no login to leave', a
   await app.open(); await open(app);
   await expect(app.sheet).toContainText('Made-up entries. New ones are lost when the page reloads.');
   await expect(app.button(/^Log out/)).toHaveCount(0);
-  await expect(app.button(/^Reminders on this phone/)).toContainText('Off');
-  await app.button(/^Reminders on this phone/).tap(); await app.title('Reminders');
+  await expect(app.button(/^Reminders on this device/)).toContainText('Off');
+  await app.button(/^Reminders on this device/).tap(); await app.title('Reminders');
   await expect(app.sheet).toContainText('Vaccines: 3 days before and on the day, at 8 am.');
   await expect(app.sheet).toContainText('Appointments: 1 day and 2 hours before.');
   await expect(app.sheet).toContainText('Not available with made-up entries.');

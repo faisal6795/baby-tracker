@@ -318,7 +318,7 @@ const GROW = 24
  * its card) keeps its canvas's width to steps of this many px, the same way: the columns it has
  * to spare lie past the glass's right edge, clear, and the glass keeps its place from the
  * canvas's left. Glass that never changes width has no use for them (`slack.fixedWidth`), and
- * they are in the way where it stands at the edge of a screen: iOS counts what reaches past the
+ * they are in the way where it stands at the edge of a screen: some browsers count what reaches past the
  * right edge of the viewport into the page's width, even from glass that is pinned to it (a
  * toast), and the whole page can then be dragged sideways.
  */

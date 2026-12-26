@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { useLog } from '../../store/log.ts';
 import { view } from '../../store/navigate.ts';
 import { useNow, useUi } from '../../store/ui.ts';
@@ -8,7 +8,7 @@ function edge() {
   const strip = document.getElementById('top')!, sky = view().querySelector('.sky');
   strip.className = sky && sky.getBoundingClientRect().bottom > strip.offsetHeight ? `on ${sky.classList.contains('asleep') ? 'asleep' : ''}` : '';
 }
-// Some iPhones (iOS 26.1, 27) tell a Home Screen app that their clock takes no room, though the page lies under it. Then room is made here.
+// Some phones tell an installed app that their clock takes no room, though the page lies under it. Then room is made here.
 function clockRoom() {
   if ((navigator as { standalone?: boolean }).standalone && innerHeight >= screen.height && innerHeight > innerWidth && document.getElementById('top')!.offsetHeight <= 12) document.documentElement.style.setProperty('--clock', '62px');
 }
